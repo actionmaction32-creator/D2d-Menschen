@@ -161,10 +161,17 @@ table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 .field{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
 .ok{color:#2f9e44}.err{color:#c92a2a}
 /* layer panel */
-#layers{position:fixed;z-index:1350;top:calc(var(--st) + 64px);right:10px;width:min(320px,calc(100vw - 20px));background:var(--panel);border-radius:16px;box-shadow:0 6px 30px rgba(0,0,0,.3);padding:12px;display:none}
+#layers{position:fixed;z-index:1350;top:calc(var(--st) + 64px);right:10px;width:min(340px,calc(100vw - 20px));max-height:calc(100dvh - var(--st) - 64px - var(--tabs) - var(--sb) - 14px);overflow-y:auto;overscroll-behavior:contain;background:var(--panel);border-radius:16px;box-shadow:0 6px 30px rgba(0,0,0,.3);padding:12px;display:none}
+#baseOpts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.leaflet-layer.dop{filter:var(--dopf,none)}
+.sl{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:2px 0}
+.sl input{width:100%;height:30px;accent-color:#1c7ed6}
+.sl b{text-align:right;font-variant-numeric:tabular-nums;font-size:13px;color:var(--mut)}
+#imgBox{border-top:1px solid var(--line);margin-top:10px;padding-top:2px}
 #layers.on{display:block}
-.opt{display:flex;align-items:center;gap:10px;width:100%;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 12px;margin-bottom:6px;text-align:left}
+.opt{display:flex;align-items:flex-start;gap:10px;width:100%;border:2px solid var(--line);background:var(--panel);border-radius:12px;padding:8px 10px;text-align:left;font-size:15px;line-height:1.25}
 .opt.on{border-color:var(--ink)}
+.opt small{margin-top:2px}
 .opt small{display:block;color:var(--mut);font-size:12px}
 .tog{display:flex;align-items:center;justify-content:space-between;padding:8px 2px;font-weight:600}
 .tog input{width:22px;height:22px}
@@ -207,6 +214,13 @@ table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 
 <div id="layers" role="dialog" aria-label="Kartenansicht">
   <div id="baseOpts"></div>
+  <div id="imgBox">
+   <div class="lbl">Luftbild kontrastreicher</div>
+   <div class="seg" id="imgSeg" style="margin:0 0 6px"></div>
+   <label class="sl"><span>Kontrast</span><input type="range" id="rC" min="0.8" max="2" step="0.05"><b id="oC"></b></label>
+   <label class="sl"><span>Farbe</span><input type="range" id="rS" min="0.5" max="2.2" step="0.05"><b id="oS"></b></label>
+   <label class="sl"><span>Helligkeit</span><input type="range" id="rB" min="0.8" max="1.3" step="0.02"><b id="oB"></b></label>
+  </div>
   <div class="tog"><span>Hausnummern &amp; Straßennamen</span><input type="checkbox" id="hnTog"></div>
   <div class="tog"><span>Gelaufene Route</span><input type="checkbox" id="trTog"></div>
   <div class="lbl">Türen anzeigen</div>
@@ -240,7 +254,7 @@ const fTime=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinute
 const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fDur=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+pad(m%60)+' h'};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
-const VERSION='1.1';
+const VERSION='1.3';
 
 const ICONS={
  door:'<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M4 21h16"/><path d="M14.5 12.5h.01" stroke-width="3"/>',
@@ -286,7 +300,7 @@ const OBJ=['Kein Bedarf','Zu teuer','Mieter','Hat schon Angebot','Lohnt sich nic
 
 /* ---------- Speicher ---------- */
 const KEY='tuerlog.v1';
-const blank=()=>({houses:[],sessions:[],active:null,settings:{base:'luft',hn:true,track:true,filter:'all',url:''},dirty:{v:{},s:{},del:[]},lastSync:0});
+const blank=()=>({houses:[],sessions:[],active:null,settings:{base:'luft',hn:true,track:true,filter:'all',url:'',img:{c:1.22,s:1.35,b:1.07}},dirty:{v:{},s:{},del:[]},lastSync:0});
 let db=null;
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
 if(!db||!Array.isArray(db.houses))db=blank();
@@ -370,10 +384,13 @@ function download(name,text,type){
 const hasL=typeof window.L!=='undefined';
 let map=null,markers={},meM=null,meC=null,trackL=null,follow=true,me=null,firstFix=true,curH=null,curV=null,hnLayer=null,baseLayer=null,tileErr=0;
 const NRW='https://www.wms.nrw.de/geobasis/';
+/* Handy-Displays haben 2–3 Bildpunkte pro Punkt: Luftbild in doppelter Auflösung laden, sonst wirkt es verschwommen */
+function hires(l){if(l&&l.wmsParams&&(window.devicePixelRatio||1)>=1.5){l.wmsParams.width=1024;l.wmsParams.height=1024}return l}
 const BASES={
- luft:{n:'Luftbild NRW',d:'Amtliches Luftbild (wie TIM-Online)',mk:()=>L.tileLayer.wms(NRW+'wms_nw_dop',{layers:'nw_dop_rgb',format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:21,attribution:'© Geobasis NRW'})},
+ luft:{n:'Luftbild NRW',d:'Amtliches Luftbild, Kontrast einstellbar',mk:()=>hires(L.tileLayer.wms(NRW+'wms_nw_dop',{layers:'nw_dop_rgb',format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:21,className:'dop',attribution:'© Geobasis NRW'}))},
+ cir:{n:'Infrarot',d:'Bäume rot, Dächer grau',mk:()=>hires(L.tileLayer.wms(NRW+'wms_nw_dop',{layers:'nw_dop_cir',format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:21,attribution:'© Geobasis NRW'}))},
  karte:{n:'Stadtplan',d:'basemap.de – mit Hausnummern',mk:()=>L.tileLayer('https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png',{maxNativeZoom:18,maxZoom:21,attribution:'© basemap.de / BKG'})},
- kataster:{n:'Liegenschaftskarte',d:'ALKIS: Gebäude & Flurstücke',mk:()=>L.tileLayer.wms(NRW+'wms_nw_alkis',{layers:'adv_alkis_tatsaechliche_nutzung,adv_alkis_gebaeude,adv_alkis_flurstuecke',format:'image/png',version:'1.3.0',tileSize:512,maxZoom:21,attribution:'© Geobasis NRW'})},
+ kataster:{n:'Kataster',d:'ALKIS: Gebäude & Flurstücke',mk:()=>L.tileLayer.wms(NRW+'wms_nw_alkis',{layers:'adv_alkis_tatsaechliche_nutzung,adv_alkis_gebaeude,adv_alkis_flurstuecke',format:'image/png',version:'1.3.0',tileSize:512,maxZoom:21,attribution:'© Geobasis NRW'})},
  osm:{n:'OpenStreetMap',d:'Ausweichkarte',mk:()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,attribution:'© OpenStreetMap'})}
 };
 function setBase(k){
@@ -382,6 +399,12 @@ function setBase(k){
   baseLayer=BASES[k].mk().addTo(map);baseLayer.bringToBack();
   baseLayer.on('tileerror',()=>{if(++tileErr===4)toast('Kartenbilder laden nicht – schwaches Netz?')});
   db.settings.base=k;save();renderLayers();
+}
+const IMGP={nat:{n:'Natürlich',c:1,s:1,b:1},klar:{n:'Klar',c:1.22,s:1.35,b:1.07},sehr:{n:'Sehr klar',c:1.45,s:1.65,b:1.1}};
+{const m=db.settings.img;if(m&&m.c===1.3&&m.s===1.45&&m.b===1.04)db.settings.img={c:1.22,s:1.35,b:1.07};if(m&&m.c===1.6&&m.s===1.8&&m.b===1.06)db.settings.img={c:1.45,s:1.65,b:1.1}}
+function applyImg(){
+  const m=db.settings.img||IMGP.klar;
+  $('#map').style.setProperty('--dopf',(m.c===1&&m.s===1&&m.b===1)?'none':`contrast(${m.c}) saturate(${m.s}) brightness(${m.b})`);
 }
 function setHN(on){
   if(!map)return;
@@ -427,7 +450,7 @@ function initMap(){
   if(!hasL){$('#nomap').style.display='grid';return}
   map=L.map('map',{zoomControl:false,attributionControl:false,maxZoom:21,zoomSnap:.5}).setView(db.settings.view||[50.7753,6.0839],db.settings.zoom||15);
   L.control.attribution({position:'bottomleft',prefix:false}).addTo(map);
-  setBase(db.settings.base);setHN(db.settings.hn);
+  setBase(db.settings.base);setHN(db.settings.hn);applyImg();
   map.on('click',e=>{if($('#layers').classList.contains('on')){$('#layers').classList.remove('on');return}if(curH){closeSheet();return}newHouse(e.latlng)});
   map.on('dragstart',()=>{if(follow){follow=false;renderLoc()}});
   map.on('moveend',()=>{const c=map.getCenter();db.settings.view=[+c.lat.toFixed(5),+c.lng.toFixed(5)];db.settings.zoom=map.getZoom();save()});
@@ -844,6 +867,11 @@ $('#more').addEventListener('click',async e=>{
 /* ---------- Ebenen-Panel ---------- */
 function renderLayers(){
   $('#baseOpts').innerHTML=Object.entries(BASES).map(([k,b])=>`<button class="opt ${db.settings.base===k?'on':''}" data-b="${k}"><span><b>${b.n}</b><small>${b.d}</small></span></button>`).join('');
+  const m=db.settings.img||IMGP.klar;
+  $('#imgBox').style.display=db.settings.base==='luft'?'block':'none';
+  $('#imgSeg').innerHTML=Object.entries(IMGP).map(([k,p])=>`<button data-p="${k}" class="${p.c===m.c&&p.s===m.s&&p.b===m.b?'on':''}">${p.n}</button>`).join('');
+  $('#rC').value=m.c;$('#rS').value=m.s;$('#rB').value=m.b;
+  $('#oC').textContent=Math.round(m.c*100)+'%';$('#oS').textContent=Math.round(m.s*100)+'%';$('#oB').textContent=Math.round(m.b*100)+'%';
   $('#hnTog').checked=!!db.settings.hn;$('#trTog').checked=!!db.settings.track;
   $('#filtSeg').innerHTML=[['all','Alle'],['chance','Chancen'],['termin','Termine'],['today','Heute']].map(([k,l])=>`<button data-f="${k}" class="${db.settings.filter===k?'on':''}">${l}</button>`).join('');
 }
@@ -853,7 +881,12 @@ $('#layers').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.b)setBase(b.dataset.b);
   if(b.dataset.f){db.settings.filter=b.dataset.f;save();renderLayers();drawAll()}
+  if(b.dataset.p){const p=IMGP[b.dataset.p];db.settings.img={c:p.c,s:p.s,b:p.b};save();applyImg();renderLayers()}
 });
+['rC','rS','rB'].forEach(id=>$('#'+id).addEventListener('input',e=>{
+  const m=Object.assign({},db.settings.img||IMGP.klar);m[{rC:'c',rS:'s',rB:'b'}[id]]=+e.target.value;
+  db.settings.img=m;save();applyImg();renderLayers();
+}));
 $('#hnTog').onchange=e=>setHN(e.target.checked);
 $('#trTog').onchange=e=>{db.settings.track=e.target.checked;save();drawTrack()};
 
