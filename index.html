@@ -41,7 +41,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:va
 #fabs{position:fixed;z-index:1000;right:12px;bottom:calc(var(--tabs) + var(--sb) + 26px);display:flex;flex-direction:column;align-items:flex-end;gap:10px}
 #addHere{height:52px;border-radius:26px;border:0;background:var(--ink);color:var(--panel);font-weight:700;display:flex;align-items:center;gap:8px;padding:0 20px 0 16px;box-shadow:0 3px 12px rgba(0,0,0,.35)}
 #toClaude{position:fixed;z-index:1000;left:12px;bottom:calc(var(--tabs) + var(--sb) + 26px);height:52px;border-radius:26px;border:0;background:var(--panel);color:var(--ink);font-weight:700;display:flex;align-items:center;gap:8px;padding:0 18px 0 15px;box-shadow:0 3px 12px rgba(0,0,0,.3)}
-#gpsWarn{position:fixed;z-index:1000;left:10px;right:10px;top:calc(var(--st) + 64px);background:#fff4e6;color:#7a3c00;border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.15);display:none}
+#gpsWarn{position:fixed;z-index:1000;left:10px;right:10px;top:calc(var(--st) + 108px);background:#fff4e6;color:#7a3c00;border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.15);display:none}
 /* tabs */
 #tabs{position:fixed;z-index:1300;left:0;right:0;bottom:0;height:calc(var(--tabs) + var(--sb));padding-bottom:var(--sb);background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
 #tabs button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut)}
@@ -187,6 +187,25 @@ table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 #toast{position:fixed;z-index:2100;left:50%;bottom:calc(var(--tabs) + var(--sb) + 90px);transform:translateX(-50%) translateY(20px);background:#14181f;color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 30px);text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
 #nomap{position:fixed;inset:0 0 calc(var(--tabs) + var(--sb));display:none;place-items:center;text-align:center;padding:30px;color:var(--mut)}
+/* Fokus: Trainingsstufe „Menschen lesen“ */
+#focus{position:fixed;z-index:1000;top:calc(var(--st) + 64px);left:10px;max-width:calc(100vw - 20px);height:36px;border-radius:18px;border:0;background:var(--panel);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.22);display:flex;align-items:center;gap:7px;padding:0 13px 0 6px;font-size:14px;font-weight:700;white-space:nowrap}
+#focus .fs{flex:none;background:#1c7ed6;color:#fff;border-radius:12px;padding:2px 8px;font-size:12px}
+#focus .ft{overflow:hidden;text-overflow:ellipsis}
+#focus .fm{flex:none;color:var(--mut);font-weight:600;font-variant-numeric:tabular-nums}
+#focus .fm.ok{color:#2f9e44}
+.quad{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr);gap:6px}
+.quad .ax{font-size:12px;font-weight:700;color:var(--mut);text-align:center;align-self:end}
+.quad .ax.v{align-self:center;text-align:left}
+.quad .dbtn{min-height:54px}
+.quad .dbtn.unk{grid-column:2/-1;min-height:38px}
+.okbtn{width:100%;margin-bottom:8px}
+.okbtn.on{background:#2f9e44;border-color:#2f9e44;color:#fff}
+.fdl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 10px;font-size:14px;margin:4px 0 12px}
+.fdl dt{font-weight:700}
+.fdl dd{margin:0;color:var(--mut)}
+.sseg{display:flex;gap:6px;flex-wrap:wrap}
+.sseg button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:700}
+.sseg button.on{background:#1c7ed6;color:#fff;border-color:#1c7ed6}
 @media(min-width:760px){
  .sheet{left:auto;right:14px;top:calc(var(--st) + 70px);bottom:calc(var(--tabs) + var(--sb) + 14px);width:430px;max-height:none;border-radius:20px;transform:translateX(120%)}
  body.sh #fabs{right:460px}
@@ -204,6 +223,7 @@ table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   <button id="sessBtn" class="pill" aria-label="Runde"></button>
   <button id="layerBtn" class="round" aria-label="Kartenansicht"></button>
 </header>
+<button id="focus" aria-label="Fokus deiner Trainingsstufe"></button>
 <div id="gpsWarn"></div>
 
 <button id="toClaude" aria-label="Heutige Türen an Claude senden"></button>
@@ -254,7 +274,7 @@ const fTime=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinute
 const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fDur=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+pad(m%60)+' h'};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
-const VERSION='1.3';
+const VERSION='1.4';
 
 const ICONS={
  door:'<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M4 21h16"/><path d="M14.5 12.5h.01" stroke-width="3"/>',
@@ -296,11 +316,30 @@ const SIG=[
  ['G','skeptisch'],['G','fragt nach Details'],['G','will Zahlen/Unterlagen'],['G','sachlich, distanziert']
 ];
 const SIGT=Object.fromEntries(SIG.map(([t,l])=>[l,t]));
+/* Trainingsstufen „Menschen lesen“ – wie im Fortschritts-Logbuch. Pro Stufe kommen später eigene Eingabefelder dazu (fertig:true = schon eingebaut). */
+const STUFEN=[
+ {n:1,t:'Tempo und Fokus lesen',fertig:true,
+  kurz:'Du wartest nicht extra: Du liest nebenbei, während du deinen ersten Satz sagst. Nach der ersten Antwort legst du dich fest – schnell oder ruhig? Sache oder Mensch? Lieber schnell falsch als gar nicht.',
+  achten:[['Tempo','D und I öffnen und reden schnell, S und G langsamer.'],['Fokus','D und G sind bei der Sache, I und S beim Menschen.'],['Stimme','D bestimmt, I lebhaft, S warm und leise, G sachlich und genau.'],['Erste Worte','D will sofort wissen, worum es geht. I plaudert los. S ist freundlich und abwartend. G fragt nach Details.'],['Falle','Das Haus lesen statt den Menschen.']],
+  weiter:'Zwei Runden hintereinander mit mindestens 10 Tipps und mindestens 6 von 10 richtig.',ziel:{min:10,quote:.6,runden:2}},
+ {n:2,t:'Wohlfühlen oder Unbehagen',kurz:'Neben dem Typ: Fühlt sich die Person wohl oder unwohl? Füße, Oberkörper, Hand an der Klinke. Bei Unbehagen kürzen oder um Erlaubnis fragen.',
+  weiter:'In zwei Runden hintereinander mindestens 3 Unbehagen-Momente erkannt und bewusst darauf reagiert.'},
+ {n:3,t:'Ansprache pro Typ',kurz:'Nach dem Tipp den passenden Einstieg wählen: D kurz und Nutzen zuerst, I locker mit echten Beispielen, S ruhig und ohne Druck, G Ausweis, Fakten, klare Struktur.',
+  weiter:'Deine Quote „Gespräche pro geöffnete Tür“ liegt zwei Wochen lang höher als in Stufe 1.'},
+ {n:4,t:'Gefühle benennen',kurz:'Bei Widerstand ein Label setzen („Klingt, als ob …“), dann schweigen und die Reaktion lesen.',
+  weiter:'Zwei Runden hintereinander öffnet sich das Gespräch nach mindestens der Hälfte deiner Labels.'},
+ {n:5,t:'Das Motiv erkennen',kurz:'Eine Wie- oder Was-Frage stellen und das Motiv merken: sparen, Sicherheit, unabhängig vom Versorger, Familie, Umwelt oder Technik.',
+  weiter:'Bei mindestens 8 von 10 neuen Terminen ist das Hauptmotiv notiert.'},
+ {n:6,t:'Deine Wirkung',kurz:'Einmal pro Runde deinen Pitch aufnehmen: Wirkst du warm, kompetent und ruhig – oder gehetzt?',
+  weiter:'Deine Selbsteinschätzung und die Reaktionen an der Tür passen zusammen.'},
+ {n:7,t:'Typ in 10 Sekunden',fertig:true,kurz:'Nach der ersten Antwort steht der Tipp, und dein nächster Satz passt schon zum Typ. Passt die Reaktion nicht, suchst du die Nebenfarbe.',
+  weiter:'Drei Runden hintereinander mit mindestens 7 von 10 richtig.',ziel:{min:10,quote:.7,runden:3}}
+];
 const OBJ=['Kein Bedarf','Zu teuer','Mieter','Hat schon Angebot','Lohnt sich nicht mehr','Keine Zeit gerade','Partner entscheidet','Dach ungeeignet'];
 
 /* ---------- Speicher ---------- */
 const KEY='tuerlog.v1';
-const blank=()=>({houses:[],sessions:[],active:null,settings:{base:'luft',hn:true,track:true,filter:'all',url:'',img:{c:1.22,s:1.35,b:1.07}},dirty:{v:{},s:{},del:[]},lastSync:0});
+const blank=()=>({houses:[],sessions:[],active:null,settings:{base:'luft',hn:true,track:true,filter:'all',url:'',img:{c:1.22,s:1.35,b:1.07},stufe:1},dirty:{v:{},s:{},del:[]},lastSync:0});
 let db=null;
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
 if(!db||!Array.isArray(db.houses))db=blank();
@@ -484,8 +523,44 @@ $('#toClaude').innerHTML=ico('send')+'<span>Heute an Claude</span>';
 $('#toClaude').onclick=sendToday;
 $('#addHere').onclick=()=>{if(!me){toast('Noch kein GPS – tippe das Haus auf der Karte an');return}newHouse({lat:me.lat,lng:me.lng})};
 
+/* ---------- Fokus: Trainingsstufe ---------- */
+const stage=()=>STUFEN.find(x=>x.n===+db.settings.stufe)||STUFEN[0];
+const stOf=v=>v.stufe||1;
+function tipsIn(fn){const xs=allVisits().filter(x=>!isEmpty(x.v)&&validT(x.v.guess)).filter(fn);const p=xs.filter(x=>validT(x.v.actual));return{n:xs.length,p:p.length,h:p.filter(x=>x.v.guess===x.v.actual).length}}
+/* Weiter-Kriterium: die letzten Runden mit genug Tipps aus dieser Stufe */
+function stageCheck(st){
+  const z=st.ziel;if(!z)return null;
+  const rs=[...db.sessions].sort((a,b)=>a.start-b.start).map(s=>{const p=sessVisits(s.id).filter(x=>stOf(x.v)===st.n&&validT(x.v.guess)&&validT(x.v.actual));return{s,n:p.length,h:p.filter(x=>x.v.guess===x.v.actual).length}}).filter(r=>r.n>=z.min);
+  const last=rs.slice(-z.runden);
+  return{ok:last.length>=z.runden&&last.every(r=>r.h/r.n>=z.quote),last};
+}
+function checkText(st,c){return c.last.length?'Letzte Runden: '+c.last.map(r=>`${r.h} von ${r.n}`).join(' · '):`Noch keine Runde mit mindestens ${st.ziel.min} Tipps.`}
+const tipGoal=()=>(stage().ziel||{min:10}).min;
+function renderFocus(){
+  const st=stage(),t=tipsIn(x=>x.v.ts>=dayStart()),g=tipGoal();
+  $('#focus').innerHTML=`<span class="fs">Stufe ${st.n}</span><span class="ft">${esc(st.t)}</span><span class="fm ${t.n>=g?'ok':''}">${t.n}/${g} Tipps${t.p?` · ${t.h} richtig`:''}</span>`;
+}
+async function showFocus(){
+  const st=stage(),t=tipsIn(x=>x.v.ts>=dayStart()),c=stageCheck(st);
+  await dlg(`<h3>Stufe ${st.n} von ${STUFEN.length}: ${esc(st.t)}</h3><p>${esc(st.kurz)}</p>
+  ${st.achten?`<dl class="fdl">${st.achten.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:''}
+  <p><b>Heute:</b> ${t.n} Tipps${st.ziel?` (Ziel ${st.ziel.min} pro Runde)`:''}${t.p?` · ${t.h} von ${t.p} richtig (${pct(t.h,t.p)} %)`:''}</p>
+  <p><b>Weiter, wenn:</b> ${esc(st.weiter)}${c?`<br>${c.ok?'<span class="ok">Kriterium erreicht – bereit für die nächste Stufe.</span>':esc(checkText(st,c))}`:''}</p>
+  ${st.fertig?'':'<p>Die Eingabefelder für diese Stufe bauen wir ein, sobald du hier ankommst. Bis dahin tippst du weiter den Typ.</p>'}
+  <div class="lbl">Stufe wechseln</div><div class="sseg">${STUFEN.map(x=>`<button data-st="${x.n}" class="${x.n===st.n?'on':''}" aria-pressed="${x.n===st.n}" aria-label="Stufe ${x.n}: ${esc(x.t)}">${x.n}</button>`).join('')}</div>`,
+  [{t:'Schließen',cls:'dark',v:null}]);
+}
+$('#dlgBox').addEventListener('click',e=>{
+  const b=e.target.closest('[data-st]');if(!b)return;
+  db.settings.stufe=+b.dataset.st;saveNow();
+  $('#dlg').classList.remove('on');if(dlgRes){dlgRes(undefined);dlgRes=null}
+  renderFocus();toast(`Stufe ${stage().n}: ${stage().t}`);showFocus();
+});
+$('#focus').onclick=showFocus;
+
 /* ---------- Kopfzeile ---------- */
 function renderTop(){
+  renderFocus();
   const s=activeS(),b=$('#sessBtn');
   if(!s){b.innerHTML=ico('play')+'<span>Runde starten</span>';return}
   const xs=sessVisits(s.id);const open=xs.filter(x=>!x.v.status).length;
@@ -545,10 +620,14 @@ function closeSheet(){
   if(id){if(markers[id]&&markers[id].dragging)markers[id].dragging.disable();cleanupHouse(id)}
   renderTop();
 }
-function disgBtns(sel,unk){
-  return Object.entries(DISG).map(([k,d])=>`<button class="dbtn ${sel===k?'on':''}" data-d="${k}" style="--d:${d.c};--dt:${d.t}" aria-pressed="${sel===k}"><b>${k}</b><span>${d.n}</span></button>`).join('')
+/* DISG als 2×2: oben schnell, unten ruhig · links Sache, rechts Mensch */
+function quadBtns(sel,unk){
+  const b=k=>{const d=DISG[k];return `<button class="dbtn ${sel===k?'on':''}" data-d="${k}" style="--d:${d.c};--dt:${d.t}" aria-pressed="${sel===k}"><b>${k}</b><span>${d.n}</span></button>`};
+  return `<span></span><span class="ax">Sache</span><span class="ax">Mensch</span><span class="ax v">schnell</span>${b('D')}${b('I')}<span class="ax v">ruhig</span>${b('G')}${b('S')}`
    +(unk?`<button class="dbtn unk ${sel==='?'?'on':''}" data-d="?" aria-pressed="${sel==='?'}"><b>?</b><span>unklar</span></button>`:'');
 }
+const okHtml=v=>validT(v.guess)?`<button class="btn okbtn ${v.actual===v.guess?'on':''}" data-act="ok" aria-pressed="${v.actual===v.guess}">${ico('check')}Tipp stimmt: ${v.guess} · ${DISG[v.guess].n}</button>`:'';
+
 const noteBox=(f,val,ph)=>`<div class="note"><textarea data-n="${f}" rows="2" placeholder="${esc(ph)}">${esc(val)}</textarea><button class="mic" data-mic="${f}" aria-label="Einsprechen">${ico('mic')}</button></div>`;
 function renderSheet(){
   const h=H(curH);if(!h)return;
@@ -561,15 +640,16 @@ function renderSheet(){
   <button class="btn dark" id="shDone">Fertig</button></div>
   ${h.visits.length>1?`<div class="hist">${h.visits.map(x=>`<button class="hchip ${x.id===v.id?'on':''}" data-v="${x.id}"><i style="background:${x.status?ST[x.status].c:'#fff'}"></i>${fDate(x.ts)} ${x.status?ST[x.status].n:'offen'}</button>`).join('')}</div>`:''}
   ${old?`<div class="banner"><span>Letzter Besuch am ${fDate(v.ts)}: <b>${ST[v.status].n}</b></span><button class="btn dark sm" data-act="nv">Neuer Besuch</button></div>`:''}
-  <div class="step"><div class="shd"><b>1</b>Vor der Tür <span>Deine Vermutung</span></div>
-   <div class="disg" data-f="guess">${disgBtns(v.guess)}</div>
-   ${noteBox('before',v.before,'Erster Eindruck: Haus, Auto, Garten, wie die Tür aufgeht …')}
-  </div>
-  <div class="step"><div class="shd"><b>2</b>Ergebnis</div>
+  <div class="step"><div class="shd"><b>1</b>Ergebnis</div>
    <div class="stat">${Object.entries(ST).map(([k,x])=>`<button class="sbtn ${v.status===k?'on':''}" data-s="${k}" style="--c:${x.c}" aria-pressed="${v.status===k}">${ico(x.i)}<span>${x.h}</span></button>`).join('')}</div>
   </div>
-  <div class="step after ${v.status==='nicht'?'hide':''}" id="afterStep"><div class="shd"><b>3</b>Nach der Tür <span>Was war es wirklich?</span></div>
-   <div class="disg" data-f="actual">${disgBtns(v.actual,true)}</div>
+  <div class="step after ${v.status==='nicht'?'hide':''}" id="tipStep"><div class="shd"><b>2</b>Dein Tipp <span>nach der ersten Antwort</span></div>
+   <div class="quad" data-f="guess">${quadBtns(v.guess)}</div>
+   ${noteBox('before',v.before,'Woran hast du es gemerkt? Tür, Tempo, erste Worte …')}
+  </div>
+  <div class="step after ${v.status==='nicht'?'hide':''}" id="afterStep"><div class="shd"><b>3</b>Am Ende <span>Was war es wirklich?</span></div>
+   <div id="okWrap">${okHtml(v)}</div>
+   <div class="quad" data-f="actual">${quadBtns(v.actual,true)}</div>
    <div class="lbl">Anzeichen</div>
    <div class="chips">${SIG.map(([t,l])=>`<button class="chip ${v.sig.includes(l)?'on':''}" data-sig="${esc(l)}"><i style="background:${DISG[t].c}"></i>${esc(l)}</button>`).join('')}</div>
    <div class="hint" id="sigHint"></div>
@@ -603,22 +683,30 @@ sheet.addEventListener('click',async e=>{
   if(b.id==='shDone'){closeSheet();return}
   if(b.dataset.d){
     const f=b.parentElement.dataset.f;const val=b.dataset.d;v[f]=v[f]===val?null:val;
+    if(f==='guess'&&validT(v.guess))v.stufe=stage().n;
     b.parentElement.querySelectorAll('.dbtn').forEach(x=>{const on=x.dataset.d===v[f];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    $('#okWrap').innerHTML=okHtml(v);
     touch(v);updateHint(v);return;
   }
   if(b.dataset.s){
     const k=b.dataset.s;v.status=v.status===k?null:k;
     sheet.querySelectorAll('.sbtn').forEach(x=>{const on=x.dataset.s===v.status;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
-    $('#afterStep').classList.toggle('hide',v.status==='nicht');
+    sheet.querySelectorAll('.step.after').forEach(x=>x.classList.toggle('hide',v.status==='nicht'));
     touch(v);
     if(v.status==='nicht'&&!v.guess&&!v.before){toast('Nicht da ✓');setTimeout(()=>{if(curH===h.id&&v.status==='nicht')closeSheet()},450)}
-    else if(v.status&&v.status!=='nicht')setTimeout(()=>$('#afterStep').scrollIntoView({behavior:'smooth',block:'start'}),60);
+    else if(v.status&&v.status!=='nicht')setTimeout(()=>{const el=$(validT(v.guess)?'#afterStep':'#tipStep');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},60);
     return;
   }
   if(b.dataset.sig!==undefined){const l=b.dataset.sig;v.sig=v.sig.includes(l)?v.sig.filter(x=>x!==l):[...v.sig,l];b.classList.toggle('on');touch(v);updateHint(v);return}
   if(b.dataset.obj!==undefined){const l=b.dataset.obj;v.obj=v.obj.includes(l)?v.obj.filter(x=>x!==l):[...v.obj,l];b.classList.toggle('on');touch(v);return}
   if(b.dataset.v){stopRec();cleanupHouse(h.id);if(!H(h.id)){closeSheet();return}curV=b.dataset.v;renderSheet();return}
   if(b.dataset.mic){dictate(sheet.querySelector(`textarea[data-n="${b.dataset.mic}"]`),b);return}
+  if(b.dataset.act==='focus'){showFocus();return}
+  if(b.dataset.act==='ok'){
+    if(!validT(v.guess))return;v.actual=v.actual===v.guess?null:v.guess;
+    sheet.querySelectorAll('.quad[data-f="actual"] .dbtn').forEach(x=>{const on=x.dataset.d===v.actual;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    $('#okWrap').innerHTML=okHtml(v);touch(v);updateHint(v);return;
+  }
   if(b.dataset.act==='nv'){stopRec();const nv=newVisitObj();h.visits.push(nv);curV=nv.id;renderSheet();drawMarker(h);sheet.scrollTop=0;return}
   if(b.dataset.act==='del'){
     const ok=await dlg(`<h3>Besuch löschen?</h3><p>${esc(h.addr||'Diese Tür')} · ${fDate(v.ts)}. Das lässt sich nicht rückgängig machen.</p>`,[{t:'Abbrechen',v:false,cls:'ghost'},{t:'Löschen',v:true,cls:'dark'}]);
@@ -685,11 +773,19 @@ function renderStats(){
   const types=Object.keys(DISG).map(t=>{const xs=st.done.filter(x=>x.v.actual===t);const ob={};xs.forEach(x=>x.v.obj.forEach(o=>ob[o]=(ob[o]||0)+1));const top=Object.entries(ob).sort((a,b)=>b[1]-a[1])[0];return{t,n:xs.length,te:xs.filter(x=>x.v.status==='termin').length,wi:xs.filter(x=>x.v.status==='wieder').length,top:top?top[0]:''}});
   const trend=ses.filter(s=>sessVisits(s.id).some(x=>validT(x.v.guess)&&validT(x.v.actual))).slice(0,8).reverse().map(s=>{const p=sessVisits(s.id).filter(x=>validT(x.v.guess)&&validT(x.v.actual));return{s,p:pct(p.filter(x=>x.v.guess===x.v.actual).length,p.length),n:p.length}});
   const modes={mis:'Fehleinschätzungen',talk:'Alle Gespräche',termin:'Termine',wieder:'Wiederkommen'};
+  const fst=stage(),ftp=tipsIn(rangeFn()),fck=stageCheck(fst);
+  const focusCard=`<div class="card"><h2>Fokus · Stufe ${fst.n}: ${esc(fst.t)}</h2><div class="kpis">
+   <div class="kpi"><b>${ftp.n}</b><span>Tipps</span></div>
+   <div class="kpi"><b>${ftp.p?pct(ftp.h,ftp.p)+'%':'–'}</b><span>richtig (${ftp.h} von ${ftp.p})</span></div>
+   <div class="kpi"><b class="${fck&&fck.ok?'ok':''}">${fck?(fck.ok?'erreicht':'offen'):'–'}</b><span>Weiter-Kriterium</span></div></div>
+   <p class="muted" style="margin:10px 0 0">${esc(fst.weiter)}${fck&&!fck.ok?' '+esc(checkText(fst,fck)):''}</p>
+   <button class="btn sm" id="focusBtn" style="margin-top:10px">Fokus ansehen</button></div>`;
   const items=st.done.filter(x=>listMode==='mis'?(validT(x.v.guess)&&validT(x.v.actual)&&x.v.guess!==x.v.actual):listMode==='talk'?x.v.status!=='nicht':x.v.status===listMode).reverse();
   const tl=t=>`<span class="dl" style="--d:${DISG[t].c};--dt:${DISG[t].t}">${t}</span>`;
   $('#stats').innerHTML=`<h1>Auswertung</h1>
   <div class="seg">${[['today','Heute'],['week','Woche'],['month','Monat'],['all','Alle']].map(([k,l])=>`<button data-r="${k}" class="${!statSess&&statRange===k?'on':''}">${l}</button>`).join('')}
    <select id="sessSel" aria-label="Runde wählen"><option value="">Runde …</option>${ses.map(s=>`<option value="${s.id}" ${statSess===s.id?'selected':''}>${esc(sessLabel(s))}</option>`).join('')}</select></div>
+  ${focusCard}
   ${!st.list.length?`<div class="card"><h2>Noch keine Türen in diesem Zeitraum</h2><p class="muted">Tippe draußen auf der Karte ein Haus an, um die erste Tür zu erfassen.</p></div>`:`
   <div class="card"><div class="kpis">
    <div class="kpi"><b>${st.done.length}</b><span>Türen</span></div>
@@ -702,11 +798,11 @@ function renderStats(){
   <div class="card"><h2>Ergebnisse</h2>${Object.entries(ST).map(([k,x])=>`<div class="bar" style="--c:${x.c}"><span>${x.n}</span><div class="tr"><i style="width:${pct(st.cnt[k],st.done.length)}%"></i></div><em>${st.cnt[k]}</em></div>`).join('')}</div>
   <div class="card"><h2>Menschenkenntnis (DISG)</h2>
    ${st.pairs.length?`<div class="big"><b>${pct(st.hits,st.pairs.length)}%</b><span>richtig eingeschätzt<br>${st.hits} von ${st.pairs.length} Personen</span></div>
-   ${st.conf.length?`<p class="muted" style="margin:0 0 10px">Häufigste Verwechslung: ${tl(st.conf[0].g)} vermutet, war aber ${tl(st.conf[0].a)} (${st.conf[0].n}×)</p>`:'<p class="muted">Keine Verwechslungen – stark!</p>'}
-   <p class="muted" style="margin:0 0 2px">Zeilen: deine Vermutung · Spalten: was es wirklich war</p><table class="mx"><tr><th></th>${Object.keys(DISG).map(a=>`<th class="d" style="--d:${DISG[a].c}">${a}</th>`).join('')}</tr>
+   ${st.conf.length?`<p class="muted" style="margin:0 0 10px">Häufigste Verwechslung: ${tl(st.conf[0].g)} getippt, war aber ${tl(st.conf[0].a)} (${st.conf[0].n}×)</p>`:'<p class="muted">Keine Verwechslungen – stark!</p>'}
+   <p class="muted" style="margin:0 0 2px">Zeilen: dein Tipp · Spalten: was es wirklich war</p><table class="mx"><tr><th></th>${Object.keys(DISG).map(a=>`<th class="d" style="--d:${DISG[a].c}">${a}</th>`).join('')}</tr>
    ${Object.keys(DISG).map(g=>{const rowMax=Math.max(1,...Object.values(st.mx[g]));return`<tr><th class="d" style="--d:${DISG[g].c}">${g}</th>${Object.keys(DISG).map(a=>{const n=st.mx[g][a];return`<td class="${g===a?'dg':''}" style="${n?`background:color-mix(in srgb,${g===a?'#37b24d':'#f03e3e'} ${15+Math.round(n/rowMax*45)}%,var(--panel))`:''}">${n||''}</td>`}).join('')}</tr>`}).join('')}</table>
    ${trend.length>1?`<div class="lbl">Verlauf je Runde</div><div class="trend">${trend.map(x=>`<div><em>${x.p}%</em><i style="height:${Math.max(4,x.p*.7)}%"></i><span>${fDate(x.s.start)}</span></div>`).join('')}</div>`:''}`
-   :`<p class="muted">Wähle an der Tür „Vermutung“ und danach „Was war es wirklich?“ – dann siehst du hier deine Trefferquote.</p>`}
+   :`<p class="muted">Tipp an der Tür nach der ersten Antwort deinen Typ und am Ende „Was war es wirklich?“ – dann siehst du hier deine Trefferquote.</p>`}
   </div>
   <div class="card"><h2>Typen &amp; Ergebnis</h2>
    ${types.map(x=>`<div class="trow">${tl(x.t)}<div><b>${DISG[x.t].n}</b><span class="muted">${x.n} Gespräch${x.n===1?'':'e'} · ${x.te} Termin${x.te===1?'':'e'}${x.n?` (${pct(x.te,x.n)} %)`:''}${x.wi?` · ${x.wi}× wiederkommen`:''}${x.top?` · häufigster Einwand: ${esc(x.top)}`:''}</span></div></div>`).join('')}</div>
@@ -714,13 +810,14 @@ function renderStats(){
    ${st.sigs.slice(0,10).map(o=>`<tr><td>${o.t?tl(o.t):''} ${esc(o.l)}</td><td class="n">${o.n}×</td><td class="n ${pct(o.m,o.n)>=70?'ok':pct(o.m,o.n)<40?'err':''}"><b>${pct(o.m,o.n)}%</b></td></tr>`).join('')}</table></div>`:''}
   <div class="card"><div class="seg" style="margin-bottom:4px">${Object.entries(modes).map(([k,l])=>`<button data-m="${k}" class="${listMode===k?'on':''}">${l}</button>`).join('')}</div>
    ${items.length?items.slice(0,60).map(x=>{const v=x.v,s=ST[v.status];return`<div class="item" data-h="${x.h.id}" data-v="${v.id}"><div class="h"><span>${esc(x.h.addr||'Ohne Adresse')}</span><small>${fDate(v.ts)} ${fTime(v.ts)}</small></div>
-    <div class="s"><span class="tag" style="--c:${s.c}">${s.n}</span>${validT(v.guess)?`vermutet ${tl(v.guess)}`:''}${validT(v.actual)?` → war ${tl(v.actual)} ${validT(v.guess)?(v.guess===v.actual?'<span class="ok">✓</span>':'<span class="err">✗</span>'):''}`:''}</div>
-    ${v.sig.length?`<q>Anzeichen: ${esc(v.sig.join(', '))}</q>`:''}${v.obj.length?`<q>Einwände: ${esc(v.obj.join(', '))}</q>`:''}${v.before?`<q>Vorher: ${esc(v.before)}</q>`:''}${v.after?`<q>Nachher: ${esc(v.after)}</q>`:''}</div>`}).join(''):`<p class="muted">Keine Einträge.</p>`}
+    <div class="s"><span class="tag" style="--c:${s.c}">${s.n}</span>${validT(v.guess)?`Tipp ${tl(v.guess)}`:''}${validT(v.actual)?` → war ${tl(v.actual)} ${validT(v.guess)?(v.guess===v.actual?'<span class="ok">✓</span>':'<span class="err">✗</span>'):''}`:''}</div>
+    ${v.sig.length?`<q>Anzeichen: ${esc(v.sig.join(', '))}</q>`:''}${v.obj.length?`<q>Einwände: ${esc(v.obj.join(', '))}</q>`:''}${v.before?`<q>Erster Eindruck: ${esc(v.before)}</q>`:''}${v.after?`<q>Am Ende: ${esc(v.after)}</q>`:''}</div>`}).join(''):`<p class="muted">Keine Einträge.</p>`}
   </div>`}
   <div class="row" style="margin-bottom:10px"><button class="btn dark" id="shareRep">${ico('send')}An Claude senden</button><button class="btn" id="copyRep">Kopieren</button><button class="btn" id="csvBtn">CSV</button></div>`;
 }
 $('#stats').addEventListener('click',e=>{
-  const b=e.target.closest('[data-r],[data-m],.item,#copyRep,#shareRep,#csvBtn');if(!b)return;
+  const b=e.target.closest('[data-r],[data-m],.item,#copyRep,#shareRep,#csvBtn,#focusBtn');if(!b)return;
+  if(b.id==='focusBtn'){showFocus();return}
   if(b.dataset.r){statRange=b.dataset.r;statSess='';renderStats();return}
   if(b.dataset.m){listMode=b.dataset.m;renderStats();return}
   if(b.id==='copyRep'){copy(report(rangeFn(),rangeTitle()));return}
@@ -746,10 +843,14 @@ function report(fn,title){
   const hb={};st.done.forEach(x=>{const h=new Date(x.v.ts).getHours();const o=hb[h]||(hb[h]={n:0,o:0});o.n++;if(x.v.status!=='nicht')o.o++});
   const hk=Object.keys(hb).map(Number).sort((a,b)=>a-b);if(hk.length>1)out.push('Geöffnet nach Uhrzeit: '+hk.map(h=>`${h} Uhr ${pct(hb[h].o,hb[h].n)} % (${hb[h].n} Türen)`).join(' · '));
   const open=st.list.length-st.done.length;if(open)out.push(`${open} Tür(en) noch ohne Ergebnis`);
+  const fst=stage(),ftp=tipsIn(fn),fck=stageCheck(fst);
+  out.push('',`## Fokus: Stufe ${fst.n} · ${fst.t}`);
+  out.push(`Tipps ${ftp.n}${fst.ziel?` (Ziel ${fst.ziel.min} pro Runde)`:''}`+(ftp.p?` · richtig ${ftp.h} von ${ftp.p} (${pct(ftp.h,ftp.p)} %${fst.ziel?`, Ziel ${Math.round(fst.ziel.quote*100)} %`:''})`:''));
+  if(fck)out.push(fck.ok?'Weiter-Kriterium erreicht – bereit für die nächste Stufe':'Weiter-Kriterium noch nicht erreicht · '+checkText(fst,fck));
   if(st.pairs.length||st.sigs.length){
     out.push('','## Menschenkenntnis (DISG)');
     if(st.pairs.length)out.push(`Richtig eingeschätzt: ${st.hits} von ${st.pairs.length} (${pct(st.hits,st.pairs.length)} %)`);
-    if(st.conf.length)out.push('Verwechslungen (vermutet → war): '+st.conf.map(c=>`${c.g}→${c.a} ${c.n}×`).join(', '));
+    if(st.conf.length)out.push('Verwechslungen (Tipp → war): '+st.conf.map(c=>`${c.g}→${c.a} ${c.n}×`).join(', '));
     const unk=st.done.filter(x=>x.v.actual==='?').length;if(unk)out.push(`Typ unklar: ${unk}×`);
     if(st.sigs.length)out.push('Anzeichen (passte zum erwarteten Typ): '+st.sigs.slice(0,8).map(o=>`„${o.l}“ (${o.t||'?'}) ${o.m}/${o.n}`).join(' · '));
   }
@@ -759,9 +860,9 @@ function report(fn,title){
   if(talks.length){out.push('',`## Gespräche (${talks.length})`);
     talks.forEach((x,i)=>{const v=x.v;let l=`${i+1}. ${fTime(v.ts)} · ${x.h.addr||'ohne Adresse'} · ${v.status?ST[v.status].n:'offen'}`;
       if(x.n>1)l+=` · ${x.n}. Besuch`;
-      if(v.guess||v.actual)l+=` · vermutet ${t2(v.guess)} → war ${t2(v.actual)}${validT(v.guess)&&validT(v.actual)?(v.guess===v.actual?' ✓':' ✗'):''}`;
+      if(v.guess||v.actual)l+=` · Tipp ${t2(v.guess)} → war ${t2(v.actual)}${validT(v.guess)&&validT(v.actual)?(v.guess===v.actual?' ✓':' ✗'):''}`;
       out.push(l);const sub=[];if(v.sig.length)sub.push('Anzeichen: '+v.sig.join(', '));if(v.obj.length)sub.push('Einwände: '+v.obj.join(', '));
-      if(sub.length)out.push('   '+sub.join(' · '));if(v.before)out.push(`   Vorher: „${v.before}“`);if(v.after)out.push(`   Nachher: „${v.after}“`)})}
+      if(sub.length)out.push('   '+sub.join(' · '));if(v.before)out.push(`   Erster Eindruck: „${v.before}“`);if(v.after)out.push(`   Am Ende: „${v.after}“`)})}
   const nd=st.done.filter(x=>x.v.status==='nicht');
   if(nd.length){const g={};nd.forEach(x=>{const [s,n]=streetOf(x.h.addr);(g[s]=g[s]||[]).push(n)});out.push('',`## Nicht da (${nd.length})`);
     Object.entries(g).forEach(([s,ns])=>{const nn=ns.filter(Boolean);out.push(nn.length===ns.length?`${s} ${nn.join(', ')}`:`${s} (${ns.length}×)`)})}
@@ -781,10 +882,10 @@ function sendToday(){
 function rangeTitle(){return statSess?('Runde '+((S(statSess)||{}).area||'')+', '+dayTitle((S(statSess)||{start:Date.now()}).start)):({today:dayTitle(dayStart()),week:'diese Woche',month:'dieser Monat',all:'alle Daten'})[statRange]}
 
 /* ---------- Export / Sync ---------- */
-const COLS=[['id','Besuch-ID'],['hausId','Haus-ID'],['datum','Datum'],['uhrzeit','Uhrzeit'],['gebiet','Runde/Gebiet'],['adresse','Adresse'],['ort','Ort'],['lat','Lat'],['lng','Lng'],['besuchNr','Besuch Nr.'],['status','Status'],['vermutung','DISG Vermutung'],['tatsaechlich','DISG tatsächlich'],['treffer','Treffer'],['anzeichen','Anzeichen'],['einwaende','Einwände'],['notizVorher','Notiz vorher'],['notizNachher','Notiz nachher'],['geaendert','Geändert']];
+const COLS=[['id','Besuch-ID'],['hausId','Haus-ID'],['datum','Datum'],['uhrzeit','Uhrzeit'],['gebiet','Runde/Gebiet'],['adresse','Adresse'],['ort','Ort'],['lat','Lat'],['lng','Lng'],['besuchNr','Besuch Nr.'],['status','Status'],['vermutung','DISG Vermutung'],['tatsaechlich','DISG tatsächlich'],['treffer','Treffer'],['anzeichen','Anzeichen'],['einwaende','Einwände'],['notizVorher','Notiz vorher'],['notizNachher','Notiz nachher'],['geaendert','Geändert'],['stufe','Stufe']];
 function visitRow(vid){
   for(const h of db.houses){const i=h.visits.findIndex(v=>v.id===vid);if(i<0)continue;const v=h.visits[i],s=v.sid&&S(v.sid);
-    return{id:v.id,hausId:h.id,datum:iso(v.ts),uhrzeit:fTime(v.ts),gebiet:s?s.area:'',adresse:h.addr||'',ort:h.place||'',lat:h.lat,lng:h.lng,besuchNr:i+1,status:v.status?ST[v.status].n:'offen',vermutung:v.guess||'',tatsaechlich:v.actual||'',treffer:validT(v.guess)&&validT(v.actual)?(v.guess===v.actual?'ja':'nein'):'',anzeichen:v.sig.join(', '),einwaende:v.obj.join(', '),notizVorher:v.before||'',notizNachher:v.after||'',geaendert:new Date(v.upd||v.ts).toISOString()}}
+    return{id:v.id,hausId:h.id,datum:iso(v.ts),uhrzeit:fTime(v.ts),gebiet:s?s.area:'',adresse:h.addr||'',ort:h.place||'',lat:h.lat,lng:h.lng,besuchNr:i+1,status:v.status?ST[v.status].n:'offen',vermutung:v.guess||'',tatsaechlich:v.actual||'',treffer:validT(v.guess)&&validT(v.actual)?(v.guess===v.actual?'ja':'nein'):'',anzeichen:v.sig.join(', '),einwaende:v.obj.join(', '),notizVorher:v.before||'',notizNachher:v.after||'',geaendert:new Date(v.upd||v.ts).toISOString(),stufe:validT(v.guess)?stOf(v):''}}
   return null;
 }
 function sessRow(sid){
@@ -910,7 +1011,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dat
 /* ---------- Start ---------- */
 autoEnd();renderTabs();renderTop();renderLoc();initMap();
 if(db.settings.url)setTimeout(sync,2500);
-window.__tl={db:()=>db,newHouse,openHouse,closeSheet,calc,report,visitRow,sessRow,sendToday,dayStart};
+window.__tl={db:()=>db,newHouse,openHouse,closeSheet,calc,report,visitRow,sessRow,sendToday,dayStart,stage,tipsIn,stageCheck,showFocus};
 }
 </script>
 </body>
