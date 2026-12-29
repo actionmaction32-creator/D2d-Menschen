@@ -294,7 +294,10 @@ ol.tour li span{color:var(--mut);margin-left:6px;font-size:14px}
 <div id="layers" role="dialog" aria-label="Kartenansicht">
   <div id="baseOpts"></div>
   <div id="imgBox">
-   <div class="lbl">Luftbild kontrastreicher</div>
+   <div class="lbl">Dächer klarer</div>
+   <div class="seg" id="proSeg" style="margin:0 0 4px"></div>
+   <p class="muted" id="proHint" style="margin:0 0 6px;font-size:12.5px">Mehr Klarheit an Dachkanten, kräftigere Dachfarben, hellere Schatten.</p>
+   <div class="lbl">Farbe &amp; Kontrast zusätzlich</div>
    <div class="seg" id="imgSeg" style="margin:0 0 6px"></div>
    <label class="sl"><span>Kontrast</span><input type="range" id="rC" min="0.8" max="2" step="0.05"><b id="oC"></b></label>
    <label class="sl"><span>Farbe</span><input type="range" id="rS" min="0.5" max="2.2" step="0.05"><b id="oS"></b></label>
@@ -340,7 +343,7 @@ const fTime=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinute
 const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fDur=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+pad(m%60)+' h'};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
-const VERSION='1.6';
+const VERSION='1.7';
 
 const ICONS={
  door:'<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M4 21h16"/><path d="M14.5 12.5h.01" stroke-width="3"/>',
@@ -411,7 +414,7 @@ const OBJ=['Kein Bedarf','Zu teuer','Mieter','Hat schon Angebot','Lohnt sich nic
 
 /* ---------- Speicher ---------- */
 const KEY='tuerlog.v1';
-const blank=()=>({houses:[],sessions:[],gebiete:[],active:null,settings:{base:'luft',hn:true,track:true,filter:'all',url:'',img:{c:1.2,s:1.1,b:.94},stufe:1,gebShow:true,gebFilter:'offen',gebSort:'dist',look:'aus',places:true},dirty:{v:{},s:{},del:[]},lastSync:0});
+const blank=()=>({houses:[],sessions:[],gebiete:[],active:null,settings:{base:'luft',hn:true,track:true,filter:'all',url:'',img:{c:1,s:1,b:1},stufe:1,gebShow:true,gebFilter:'offen',gebSort:'dist',look:'aus',places:true,pro:'kraeftig'},dirty:{v:{},s:{},del:[]},lastSync:0});
 let db=null;
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
 if(!db||!Array.isArray(db.houses))db=blank();
@@ -500,12 +503,68 @@ const NRW='https://www.wms.nrw.de/geobasis/';
 /* Handy-Displays haben 2–3 Bildpunkte pro Punkt: Luftbild in doppelter Auflösung laden, sonst wirkt es verschwommen */
 function hires(l){if(l&&l.wmsParams&&(window.devicePixelRatio||1)>=1.5){l.wmsParams.width=1024;l.wmsParams.height=1024}return l}
 const BASES={
- luft:{n:'Luftbild NRW',d:'Amtliches Luftbild, Kontrast einstellbar',mk:()=>hires(L.tileLayer.wms(NRW+'wms_nw_dop',{layers:'nw_dop_rgb',format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:21,className:'dop',attribution:'© Geobasis NRW'}))},
+ luft:{n:'Luftbild NRW',d:'Amtliches Luftbild, Dächer aufbereitet',mk:()=>PRO[db.settings.pro]&&!proFail?new ProDop({tileSize:512,maxZoom:21,className:'dop',attribution:'© Geobasis NRW'}):hires(L.tileLayer.wms(NRW+'wms_nw_dop',{layers:'nw_dop_rgb',format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:21,className:'dop',attribution:'© Geobasis NRW'}))},
  cir:{n:'Infrarot',d:'Bäume rot, Dächer grau',mk:()=>hires(L.tileLayer.wms(NRW+'wms_nw_dop',{layers:'nw_dop_cir',format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:21,attribution:'© Geobasis NRW'}))},
  karte:{n:'Stadtplan',d:'basemap.de – mit Hausnummern',mk:()=>L.tileLayer('https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png',{maxNativeZoom:18,maxZoom:21,attribution:'© basemap.de / BKG'})},
  kataster:{n:'Kataster',d:'ALKIS: Gebäude & Flurstücke',mk:()=>L.tileLayer.wms(NRW+'wms_nw_alkis',{layers:'adv_alkis_tatsaechliche_nutzung,adv_alkis_gebaeude,adv_alkis_flurstuecke',format:'image/png',version:'1.3.0',tileSize:512,maxZoom:21,attribution:'© Geobasis NRW'})},
  osm:{n:'OpenStreetMap',d:'Ausweichkarte',mk:()=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,maxZoom:21,attribution:'© OpenStreetMap'})}
 };
+/* ---------- Luftbild-Aufbereitung: jedes Bildstück wird im Hintergrund nachbearbeitet ---------- */
+/* Luftbild-Aufbereitung für Dächer: Klarheit (Kontrast im Kleinen), Schärfe, Schatten aufhellen, Dachfarben verstärken.
+   d: RGBA-Bytes (wird überschrieben), w/h: Größe in Pixeln, p: Stärke-Werte */
+function proc(d,w,h,p){
+  const n=w*h,Y=new Float32Array(n),L1=new Float32Array(n),T=new Float32Array(n),U=new Float32Array(n);
+  for(let i=0,j=0;i<n;i++,j+=4)Y[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2];
+  const bh=(s,t,r)=>{const k=1/(2*r+1);for(let y=0;y<h;y++){const o=y*w;let a=0;for(let i=-r;i<=r;i++)a+=s[o+(i<0?0:i>=w?w-1:i)];for(let x=0;x<w;x++){t[o+x]=a*k;const ad=x+r+1,rm=x-r;a+=s[o+(ad>=w?w-1:ad)]-s[o+(rm<0?0:rm)]}}};
+  const bv=(s,t,r)=>{const k=1/(2*r+1);for(let x=0;x<w;x++){let a=0;for(let i=-r;i<=r;i++)a+=s[(i<0?0:i>=h?h-1:i)*w+x];for(let y=0;y<h;y++){t[y*w+x]=a*k;const ad=y+r+1,rm=y-r;a+=s[(ad>=h?h-1:ad)*w+x]-s[(rm<0?0:rm)*w+x]}}};
+  let src=Y;for(let k=0;k<3;k++){bh(src,T,p.cr);bv(T,U,p.cr);src=U}
+  for(let i=0;i<n;i++)L1[i]=Y[i]+p.ca*(Y[i]-U[i]);
+  bh(L1,T,1);bv(T,U,1);
+  const sh=p.sh,bp=p.bp,br=p.br,sat=p.sat,roof=p.roof-1;
+  for(let i=0,j=0;i<n;i++,j+=4){
+    let v=(L1[i]+p.sa*(L1[i]-U[i]))/255;v=v<0?0:v>1?1:v;
+    v=v+sh*v*(1-v)*(1-v)*2;v=(v-bp)/(1-bp)*br;v=v<0?0:v>1?1:v;
+    const y0=Y[i],yn=v*255,R=d[j],G=d[j+1],B=d[j+2],mg=G>B?G:B,wr=(R-mg)/40,s=sat*(1+roof*(wr<0?0:wr>1?1:wr));
+    d[j]=yn+(R-y0)*s;d[j+1]=yn+(G-y0)*s;d[j+2]=yn+(B-y0)*s;
+  }
+  return d;
+}
+const PRO={klar:{n:'Klar',ca:.55,cr:9,sa:.6,sh:.35,bp:0,br:1,sat:1.12,roof:1.25},kraeftig:{n:'Kräftig',ca:.9,cr:9,sa:.85,sh:.3,bp:.03,br:.97,sat:1.22,roof:1.5},max:{n:'Maximal',ca:1.2,cr:10,sa:1.05,sh:.28,bp:.05,br:.95,sat:1.32,roof:1.75}};
+let proFail=false,proWarned=false,wk=null,wkI=0,jobN=0;const jobs={};
+function proOff(){proFail=true;if(!proWarned){proWarned=true;toast('Das NRW-Luftbild lässt sich hier nicht nachbearbeiten – du siehst das normale Bild.')}}
+function proRun(img,W,cb){
+  const p=PRO[db.settings.pro]||PRO.kraeftig;
+  if(wk===null){wk=[];try{const u=URL.createObjectURL(new Blob([proc.toString()+'\nself.onmessage=e=>{const m=e.data;proc(new Uint8ClampedArray(m.buf),m.w,m.h,m.p);self.postMessage({id:m.id,buf:m.buf},[m.buf])}'],{type:'text/javascript'}));
+    for(let i=0;i<2;i++){const w=new Worker(u);w.onmessage=e=>{const j=jobs[e.data.id];delete jobs[e.data.id];if(j)j(e.data.buf)};w.onerror=()=>{};wk.push(w)}}catch(e){wk=[]}}
+  if(!wk.length){proc(img.data,W,W,p);cb(img.data.buffer);return}
+  const id=++jobN;jobs[id]=cb;const buf=img.data.buffer;wk[wkI++%wk.length].postMessage({id,w:W,h:W,buf,p},[buf]);
+}
+/* Bildstück mit Rand laden (damit an den Kanten keine Nähte entstehen), aufbereiten, Mitte zeigen */
+function proLoad(url,cv,R,M,W,done){
+  const plain=cors=>{const im=new Image();im.onload=()=>{if(cors)proOff();cv.getContext('2d').drawImage(im,M,M,R,R,0,0,R,R);done(null,cv)};im.onerror=()=>done(new Error('tile'),cv);im.src=url};
+  if(proFail){plain(false);return}
+  const img=new Image();img.crossOrigin='anonymous';
+  img.onload=()=>{
+    if(cv._dead)return;let id;
+    try{const oc=document.createElement('canvas');oc.width=W;oc.height=W;const x=oc.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,W,W);id=x.getImageData(0,0,W,W)}catch(e){proOff();cv.getContext('2d').drawImage(img,M,M,R,R,0,0,R,R);done(null,cv);return}
+    proRun(id,W,buf=>{if(cv._dead)return;cv.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(buf),W,W),-M,-M);done(null,cv)});
+  };
+  img.onerror=()=>plain(true);
+  img.src=url;
+}
+const ProDop=hasL?L.GridLayer.extend({
+  initialize(o){L.GridLayer.prototype.initialize.call(this,o);this.on('tileunload',e=>{e.tile._dead=true})},
+  createTile(c,done){
+    const R=(window.devicePixelRatio||1)>=1.5?1024:512,M=Math.round(24*R/512),W=R+2*M,ts=512,pad=24;
+    const cv=document.createElement('canvas');cv.width=R;cv.height=R;
+    const m=this._map,crs=m.options.crs;
+    const nw=crs.project(m.unproject(L.point(c.x*ts-pad,c.y*ts-pad),c.z)),se=crs.project(m.unproject(L.point((c.x+1)*ts+pad,(c.y+1)*ts+pad),c.z));
+    const url=NRW+'wms_nw_dop?service=WMS&request=GetMap&version=1.3.0&layers=nw_dop_rgb&styles=&format=image%2Fjpeg&crs=EPSG%3A3857&width='+W+'&height='+W+'&bbox='+[nw.x,se.y,se.x,nw.y].map(v=>v.toFixed(2)).join(',');
+    proLoad(url,cv,R,M,W,done);
+    return cv;
+  }
+}):null;
+
 function setBase(k){
   if(!map)return;if(!BASES[k])k='luft';
   if(baseLayer)baseLayer.remove();
@@ -517,6 +576,8 @@ const IMGP={nat:{n:'Natürlich',c:1,s:1,b:1},sales:{n:'Wie SalesHub',c:1.2,s:1.1
 {const m=db.settings.img;if(m&&m.c===1.3&&m.s===1.45&&m.b===1.04)db.settings.img={c:1.22,s:1.35,b:1.07};if(m&&m.c===1.6&&m.s===1.8&&m.b===1.06)db.settings.img={c:1.45,s:1.65,b:1.1}}
 /* 1.6: Standard-Look wird „Wie SalesHub“ (eigene Einstellungen bleiben) */
 if(!db.settings.m16){const m=db.settings.img;if(!m||(m.c===1.22&&m.s===1.35&&m.b===1.07))db.settings.img={c:1.2,s:1.1,b:.94};db.settings.m16=1}
+/* 1.7: Dächer-Aufbereitung „Kräftig“ übernimmt den Look, Zusatzregler starten neutral */
+if(!db.settings.m17){db.settings.pro=db.settings.pro||'kraeftig';db.settings.img={c:1,s:1,b:1};db.settings.m17=1}
 function applyImg(){
   const m=db.settings.img||IMGP.klar;
   $('#map').style.setProperty('--dopf',(m.c===1&&m.s===1&&m.b===1)?'none':`contrast(${m.c}) saturate(${m.s}) brightness(${m.b})`);
@@ -1053,6 +1114,9 @@ function renderLayers(){
   $('#baseOpts').innerHTML=Object.entries(BASES).map(([k,b])=>`<button class="opt ${db.settings.base===k?'on':''}" data-b="${k}"><span><b>${b.n}</b><small>${b.d}</small></span></button>`).join('');
   const m=db.settings.img||IMGP.klar;
   $('#imgBox').style.display=db.settings.base==='luft'?'block':'none';
+  const pr=PRO[db.settings.pro]?db.settings.pro:'aus';
+  $('#proSeg').innerHTML=[['aus','Aus'],...Object.entries(PRO).map(([k,x])=>[k,x.n])].map(([k,l])=>`<button data-pro="${k}" class="${pr===k?'on':''}" aria-pressed="${pr===k}">${l}</button>`).join('');
+  $('#proHint').textContent=proFail&&pr!=='aus'?'Der NRW-Server erlaubt die Aufbereitung gerade nicht – du siehst das normale Bild.':'Mehr Klarheit an Dachkanten, kräftigere Dachfarben, hellere Schatten.';
   $('#imgSeg').innerHTML=Object.entries(IMGP).map(([k,p])=>`<button data-p="${k}" class="${p.c===m.c&&p.s===m.s&&p.b===m.b?'on':''}">${p.n}</button>`).join('');
   $('#rC').value=m.c;$('#rS').value=m.s;$('#rB').value=m.b;
   $('#oC').textContent=Math.round(m.c*100)+'%';$('#oS').textContent=Math.round(m.s*100)+'%';$('#oB').textContent=Math.round(m.b*100)+'%';
@@ -1066,6 +1130,7 @@ $('#layers').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.b)setBase(b.dataset.b);
   if(b.dataset.lk){db.settings.look=b.dataset.lk;save();renderLayers();drawB();bMove()}
+  if(b.dataset.pro){db.settings.pro=b.dataset.pro;proFail=false;save();setBase(db.settings.base)}
   if(b.dataset.f){db.settings.filter=b.dataset.f;save();renderLayers();drawAll()}
   if(b.dataset.p){const p=IMGP[b.dataset.p];db.settings.img={c:p.c,s:p.s,b:p.b};save();applyImg();renderLayers()}
 });
@@ -1409,7 +1474,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dat
 /* ---------- Start ---------- */
 autoEnd();renderTabs();renderTop();renderLoc();initMap();
 if(db.settings.url)setTimeout(sync,2500);
-window.__tl={db:()=>db,newHouse,openHouse,closeSheet,calc,report,visitRow,sessRow,sendToday,dayStart,stage,tipsIn,stageCheck,showFocus,addGeb,openGeb,renderGeb,parseGeb,tourStops,gebStats,origin,startPlace,G,gmUrl,showTab,startZone,addZonePt,inPoly,places:()=>places,bld:()=>bld,showP,map:()=>map};
+window.__tl={db:()=>db,newHouse,openHouse,closeSheet,calc,report,visitRow,sessRow,sendToday,dayStart,stage,tipsIn,stageCheck,showFocus,addGeb,openGeb,renderGeb,parseGeb,tourStops,gebStats,origin,startPlace,G,gmUrl,showTab,startZone,addZonePt,inPoly,places:()=>places,bld:()=>bld,showP,map:()=>map,proc,PRO,proFail:()=>proFail};
 }
 </script>
 </body>
