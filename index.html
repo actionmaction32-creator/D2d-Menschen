@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 button{font:inherit;color:inherit;cursor:pointer}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--panel)}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#map{position:fixed;top:0;left:0;right:0;bottom:calc(var(--tabs) + var(--sb));background:#cfd4da}
+#map{position:fixed;top:0;left:0;right:0;bottom:calc(var(--tabs) + var(--sb));background:#cfd4da;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .leaflet-control-attribution{font-size:10px!important;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* top bar */
 #top{position:fixed;z-index:1000;top:calc(var(--st) + 10px);left:10px;right:10px;display:flex;gap:8px;pointer-events:none}
@@ -43,7 +43,7 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:va
 #toClaude{position:fixed;z-index:1000;left:12px;bottom:calc(var(--tabs) + var(--sb) + 26px);height:52px;border-radius:26px;border:0;background:var(--panel);color:var(--ink);font-weight:700;display:flex;align-items:center;gap:8px;padding:0 18px 0 15px;box-shadow:0 3px 12px rgba(0,0,0,.3)}
 #gpsWarn{position:fixed;z-index:1000;left:10px;right:10px;top:calc(var(--st) + 108px);background:#fff4e6;color:#7a3c00;border-radius:12px;padding:10px 14px;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.15);display:none}
 /* tabs */
-#tabs{position:fixed;z-index:1300;left:0;right:0;bottom:0;height:calc(var(--tabs) + var(--sb));padding-bottom:var(--sb);background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr)}
+#tabs{position:fixed;z-index:1300;left:0;right:0;bottom:0;height:calc(var(--tabs) + var(--sb));padding-bottom:var(--sb);background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 #tabs button{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut)}
 #tabs button.on{color:var(--ink)}
 #tabs .badge{position:absolute;top:6px;left:calc(50% + 8px);background:#e8590c;color:#fff;border-radius:9px;font-size:10px;padding:0 5px;line-height:16px}
@@ -181,7 +181,7 @@ table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 #dlg .box{background:var(--panel);border-radius:18px;padding:18px;width:100%;max-width:440px;max-height:80dvh;overflow:auto}
 #dlg .box h3{margin:0 0 8px;font-size:19px}
 #dlg .box p{margin:0 0 10px;color:var(--mut);font-size:15px}
-#dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+#dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin:14px 0 -18px;flex-wrap:wrap;position:sticky;bottom:-18px;background:var(--panel);padding:10px 0 18px}
 #dlg textarea.cp{width:100%;height:220px;border:1px solid var(--line);border-radius:10px;font-size:13px;padding:8px}
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
 #toast{position:fixed;z-index:2100;left:50%;bottom:calc(var(--tabs) + var(--sb) + 90px);transform:translateX(-50%) translateY(20px);background:#14181f;color:#fff;border-radius:12px;padding:11px 16px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100vw - 30px);text-align:center}
@@ -206,6 +206,51 @@ table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 .sseg{display:flex;gap:6px;flex-wrap:wrap}
 .sseg button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:700}
 .sseg button.on{background:#1c7ed6;color:#fff;border-color:#1c7ed6}
+/* Gebiete */
+#gebBtn{height:46px;border-radius:23px;border:0;background:var(--panel);color:var(--ink);font-weight:700;display:flex;align-items:center;gap:7px;padding:0 16px 0 13px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+#gebBtn .ic{color:#7048e8}
+.gk{position:relative;width:30px;height:38px}
+.gk .gp{position:absolute;left:1px;top:1px;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--g);border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);display:grid;place-items:center;color:#fff}
+.gk .gp .ic{transform:rotate(45deg);width:15px;height:15px;stroke-width:2.8}
+.gk em{position:absolute;top:-9px;left:20px;background:#fff;color:#e8a100;border-radius:8px;padding:0 4px;font:700 10px/15px system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.35);white-space:nowrap}
+.gk .gl{position:absolute;top:37px;left:50%;transform:translateX(-50%);display:none;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:rgba(20,24,31,.86);color:#fff;font:600 11px/16px system-ui,sans-serif;padding:0 6px;border-radius:6px}
+#map.zl .gk .gl{display:block}
+.gk.gestrichen{opacity:.6}
+#cross{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;z-index:750;pointer-events:none;display:none}
+#cross svg{width:48px;height:48px;fill:none;stroke:#14181f;stroke-width:2.5;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff)}
+#placeBar{position:fixed;z-index:1100;left:12px;right:12px;bottom:calc(var(--tabs) + var(--sb) + 12px);background:var(--panel);border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:12px 14px;display:none}
+#placeBar p{margin:0 0 10px;font-size:15px;font-weight:600}
+#placeBar .row{margin:0;justify-content:flex-end}
+body.placing #cross,body.placing #placeBar{display:block}
+body.placing #toClaude,body.placing #addHere,body.placing #gebBtn,body.placing #focus{display:none}
+body.placing #fabs{bottom:calc(var(--tabs) + var(--sb) + 132px)}
+body.placing #toast{bottom:calc(var(--tabs) + var(--sb) + 150px)}
+.gitem{border-top:1px solid var(--line);padding:12px 0;cursor:pointer}
+.gitem:first-child{border-top:0;padding-top:2px}
+.gitem:last-child{padding-bottom:2px}
+.gh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.gn{display:flex;flex-direction:column}
+.gn b{font-size:17px;line-height:1.25}
+.gstar{color:#e8a100;font-size:14px;letter-spacing:1px}
+.gstar i{color:var(--line);font-style:normal}
+.gd{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+.gd b{font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap}
+.gdir{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:var(--mut)}
+.gdir .ic{width:15px;height:15px}
+.gitem .s{font-size:14px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gtag{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--soft);color:var(--ink)}
+.gline{margin:6px 0 0;font-size:13px}
+.gitem q{display:block;font-size:14px;color:var(--mut);margin-top:4px;quotes:none}
+.ga{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ga .ic,#geb .row .ic,#dlgBox .row .ic{width:18px;height:18px}
+.ga .btn.on{background:#2f9e44;border-color:#2f9e44;color:#fff}
+a.btn{text-decoration:none;color:inherit}
+.stars{display:flex;gap:6px}
+.stars button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:24px;line-height:1;color:var(--line)}
+.stars button.on{color:#e8a100;border-color:#e8a100}
+ol.tour{margin:0 0 10px;padding-left:22px}
+ol.tour li{padding:4px 0}
+ol.tour li span{color:var(--mut);margin-left:6px;font-size:14px}
 @media(min-width:760px){
  .sheet{left:auto;right:14px;top:calc(var(--st) + 70px);bottom:calc(var(--tabs) + var(--sb) + 14px);width:430px;max-height:none;border-radius:20px;transform:translateX(120%)}
  body.sh #fabs{right:460px}
@@ -228,9 +273,12 @@ table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 
 <button id="toClaude" aria-label="Heutige Türen an Claude senden"></button>
 <div id="fabs">
+  <button id="gebBtn" aria-label="Gebiet merken"></button>
   <button id="locBtn" class="round on" aria-label="Meinem Standort folgen"></button>
   <button id="addHere"></button>
 </div>
+
+<div id="placeBar"><p id="placeTxt"></p><div class="row"><button class="btn ghost" id="placeNo">Abbrechen</button><button class="btn dark" id="placeOk">Gebiet hier merken</button></div></div>
 
 <div id="layers" role="dialog" aria-label="Kartenansicht">
   <div id="baseOpts"></div>
@@ -243,17 +291,20 @@ table.t td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
   </div>
   <div class="tog"><span>Hausnummern &amp; Straßennamen</span><input type="checkbox" id="hnTog"></div>
   <div class="tog"><span>Gelaufene Route</span><input type="checkbox" id="trTog"></div>
+  <div class="tog"><span>Gebiete (Fähnchen)</span><input type="checkbox" id="gbTog"></div>
   <div class="lbl">Türen anzeigen</div>
   <div class="seg" id="filtSeg" style="margin:0;flex-wrap:wrap"></div>
 </div>
 
 <section id="sheet" class="sheet" aria-label="Tür"></section>
 
+<section id="geb" class="page" aria-label="Gebiete"></section>
 <section id="stats" class="page" aria-label="Auswertung"></section>
 <section id="more" class="page" aria-label="Einstellungen"></section>
 
 <nav id="tabs">
   <button data-tab="map" class="on"></button>
+  <button data-tab="geb"></button>
   <button data-tab="stats"></button>
   <button data-tab="more"></button>
 </nav>
@@ -274,7 +325,7 @@ const fTime=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinute
 const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fDur=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+pad(m%60)+' h'};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
-const VERSION='1.4';
+const VERSION='1.5';
 
 const ICONS={
  door:'<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M4 21h16"/><path d="M14.5 12.5h.01" stroke-width="3"/>',
@@ -291,7 +342,10 @@ const ICONS={
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
  play:'<path d="M7 4.5v15l12-7.5z"/>',
- send:'<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>'
+ send:'<path d="M21 3L10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',
+ flag:'<path d="M5.5 21V3.5"/><path d="M5.5 4h12l-2.5 4.5 2.5 4.5h-12"/>',
+ nav:'<path d="M3.5 11L20.5 3.5 13 20.5l-2-7.5z"/>',
+ arrow:'<path d="M12 20V4.5M5.5 11L12 4.5l6.5 6.5"/>'
 };
 const ico=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 
@@ -335,14 +389,18 @@ const STUFEN=[
  {n:7,t:'Typ in 10 Sekunden',fertig:true,kurz:'Nach der ersten Antwort steht der Tipp, und dein nächster Satz passt schon zum Typ. Passt die Reaktion nicht, suchst du die Nebenfarbe.',
   weiter:'Drei Runden hintereinander mit mindestens 7 von 10 richtig.',ziel:{min:10,quote:.7,runden:3}}
 ];
+/* Gebiete: Status und Merkmale (nach deinen Kriterien für gute Siedlungen – hier anpassen) */
+const GST={offen:{n:'Offen',c:'#7048e8',i:'flag'},gelaufen:{n:'Gelaufen',c:'#495057',i:'check'},gestrichen:{n:'Gestrichen',c:'#adb5bd',i:'x'}};
+const GTAGS=['Baujahr 2000–2014','noch wenig PV','einige mit PV','Wärmepumpen sichtbar','große Häuser','junge Familien','kleine Ecke','WP-Potenzial (vor 2006)'];
 const OBJ=['Kein Bedarf','Zu teuer','Mieter','Hat schon Angebot','Lohnt sich nicht mehr','Keine Zeit gerade','Partner entscheidet','Dach ungeeignet'];
 
 /* ---------- Speicher ---------- */
 const KEY='tuerlog.v1';
-const blank=()=>({houses:[],sessions:[],active:null,settings:{base:'luft',hn:true,track:true,filter:'all',url:'',img:{c:1.22,s:1.35,b:1.07},stufe:1},dirty:{v:{},s:{},del:[]},lastSync:0});
+const blank=()=>({houses:[],sessions:[],gebiete:[],active:null,settings:{base:'luft',hn:true,track:true,filter:'all',url:'',img:{c:1.22,s:1.35,b:1.07},stufe:1,gebShow:true,gebFilter:'offen',gebSort:'dist'},dirty:{v:{},s:{},del:[]},lastSync:0});
 let db=null;
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
 if(!db||!Array.isArray(db.houses))db=blank();
+if(!Array.isArray(db.gebiete))db.gebiete=[];
 db.settings=Object.assign(blank().settings,db.settings||{});
 db.dirty=Object.assign({v:{},s:{},del:[]},db.dirty||{});
 let saveT=null;
@@ -399,13 +457,13 @@ function reverseQ(lat,lng){const p=geoChain.then(()=>reverse(lat,lng));geoChain=
 let toastT=null;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 let dlgRes=null;
-function dlg(html,buttons){
+function dlg(html,buttons,opt){
   return new Promise(res=>{
     dlgRes=res;
     $('#dlgBox').innerHTML=html+`<div class="acts">${buttons.map((b,i)=>`<button class="btn ${b.cls||''}" data-i="${i}">${b.t}</button>`).join('')}</div>`;
     $('#dlg').classList.add('on');
     $('#dlgBox').querySelectorAll('.acts button').forEach(el=>el.onclick=()=>{const b=buttons[+el.dataset.i];const val=typeof b.v==='function'?b.v():b.v;$('#dlg').classList.remove('on');dlgRes=null;res(val)});
-    const inp=$('#dlgBox input');if(inp)setTimeout(()=>inp.focus(),60);
+    if(!(opt&&opt.nofocus)){const inp=$('#dlgBox input');if(inp)setTimeout(()=>inp.focus(),60)}
   });
 }
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg'){$('#dlg').classList.remove('on');if(dlgRes){dlgRes(undefined);dlgRes=null}}});
@@ -421,6 +479,7 @@ function download(name,text,type){
 
 /* ---------- Karte ---------- */
 const hasL=typeof window.L!=='undefined';
+let gMarkers={},placing=null,lastCtx=0;
 let map=null,markers={},meM=null,meC=null,trackL=null,follow=true,me=null,firstFix=true,curH=null,curV=null,hnLayer=null,baseLayer=null,tileErr=0;
 const NRW='https://www.wms.nrw.de/geobasis/';
 /* Handy-Displays haben 2–3 Bildpunkte pro Punkt: Luftbild in doppelter Auflösung laden, sonst wirkt es verschwommen */
@@ -469,7 +528,7 @@ function drawMarker(h){
   if(!map||!h)return;
   const show=visibleByFilter(h);let m=markers[h.id];
   if(!m){m=markers[h.id]=L.marker([h.lat,h.lng],{icon:iconFor(h),keyboard:false,draggable:false,autoPan:false});
-    m.on('click',()=>openHouse(h.id));
+    m.on('click',()=>{if(placing){map.panTo([h.lat,h.lng]);return}openHouse(h.id)});
     m.on('dragend',()=>{const ll=m.getLatLng();h.lat=+ll.lat.toFixed(6);h.lng=+ll.lng.toFixed(6);h.visits.forEach(markV);toast('Position verschoben')});}
   else m.setIcon(iconFor(h)).setLatLng([h.lat,h.lng]);
   if(show&&!map.hasLayer(m))m.addTo(map);
@@ -490,11 +549,15 @@ function initMap(){
   map=L.map('map',{zoomControl:false,attributionControl:false,maxZoom:21,zoomSnap:.5}).setView(db.settings.view||[50.7753,6.0839],db.settings.zoom||15);
   L.control.attribution({position:'bottomleft',prefix:false}).addTo(map);
   setBase(db.settings.base);setHN(db.settings.hn);applyImg();
-  map.on('click',e=>{if($('#layers').classList.contains('on')){$('#layers').classList.remove('on');return}if(curH){closeSheet();return}newHouse(e.latlng)});
+  map.on('click',e=>{if(placing){map.panTo(e.latlng);return}if(Date.now()-lastCtx<900)return;if($('#layers').classList.contains('on')){$('#layers').classList.remove('on');return}if(curH){closeSheet();return}newHouse(e.latlng)});
+  /* lange drücken = Gebiet merken */
+  map.on('contextmenu',e=>{lastCtx=Date.now();if(placing){map.panTo(e.latlng);return}if(curH||$('#layers').classList.contains('on'))return;addGeb(e.latlng)});
+  map.on('zoomend',zoomLab);
   map.on('dragstart',()=>{if(follow){follow=false;renderLoc()}});
   map.on('moveend',()=>{const c=map.getCenter();db.settings.view=[+c.lat.toFixed(5),+c.lng.toFixed(5)];db.settings.zoom=map.getZoom();save()});
   addEventListener('resize',()=>map.invalidateSize());
-  drawAll();drawTrack();startGeo();
+  map.getContainer().insertAdjacentHTML('beforeend','<div id="cross" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><path d="M24 3v13M24 32v13M3 24h13M32 24h13"/></svg></div>');
+  drawAll();drawAllGeb();drawTrack();zoomLab();startGeo();
 }
 
 /* ---------- GPS ---------- */
@@ -513,6 +576,7 @@ function onPos(p){
   const s=activeS();
   if(s&&me.acc<40){const tr=s.track||(s.track=[]);const l=tr[tr.length-1];
     if(!l||map.distance(ll,[l[0],l[1]])>12){tr.push([+me.lat.toFixed(6),+me.lng.toFixed(6),Date.now()]);if(tr.length>6000)tr.splice(0,tr.length-6000);save();if(trackL)trackL.addLatLng(ll);else drawTrack()}}
+  if($('#geb').classList.contains('on')&&(!gebAt||hav(gebAt,ll)>40)){gebAt=ll;renderGeb()}
 }
 function onPosErr(e){if(e.code===1)gpsWarn('Standort ist blockiert. Erlaube den Standortzugriff für diese Seite in den Browser- bzw. Handy-Einstellungen.');else if(!me)gpsWarn('Suche GPS-Signal …')}
 function renderLoc(){$('#locBtn').classList.toggle('on',follow)}
@@ -569,7 +633,7 @@ function renderTop(){
 $('#sessBtn').onclick=async()=>{
   const s=activeS();
   if(!s){
-    let guess='';if(me){try{guess=(await reverseQ(me.lat,me.lng)).place}catch(e){}}
+    let guess='';if(me){const ng=nearGeb([me.lat,me.lng],600);if(ng&&ng.name)guess=ng.name;else{try{guess=(await reverseQ(me.lat,me.lng)).place}catch(e){}}}
     const v=await dlg(`<h3>Runde starten</h3><p>In welchem Gebiet bist du unterwegs?</p><input class="field" id="areaIn" value="${esc(guess)}" placeholder="z. B. Brand, Eilendorf …">`,[{t:'Abbrechen',v:null,cls:'ghost'},{t:'Los geht’s',cls:'dark',v:()=>$('#areaIn').value.trim()||'Gebiet'}]);
     if(v){startSession(v);toast('Runde gestartet – viel Erfolg!')}
     return;
@@ -929,10 +993,10 @@ function renderMore(){
    <input class="field" id="syncUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(db.settings.url)}" autocomplete="off" inputmode="url">
    <div class="row"><button class="btn" id="syncTest">Verbindung testen</button><button class="btn dark" id="syncNow">Jetzt synchronisieren</button></div>
    <p class="muted" id="syncState" style="margin:10px 0 0"></p></div>
-  <div class="card"><h2>Daten auf diesem Handy</h2><p class="muted" style="margin-top:-4px">${n} Besuche · ${db.houses.length} Häuser · ${db.sessions.length} Runden</p>
+  <div class="card"><h2>Daten auf diesem Handy</h2><p class="muted" style="margin-top:-4px">${n} Besuche · ${db.houses.length} Häuser · ${db.sessions.length} Runden · ${db.gebiete.length} Gebiete</p>
    <div class="row"><button class="btn" id="expCsv">CSV exportieren</button><button class="btn" id="expJson">Backup speichern</button><label class="btn" for="impJson">Backup laden</label><input type="file" id="impJson" accept=".json,application/json" hidden></div>
    <div class="row"><button class="btn ghost danger" id="wipe">Alle Daten löschen</button></div></div>
-  <div class="card"><h2>Tipps</h2><p class="muted" style="margin:0">Lege die App auf den Homescreen (Teilen → „Zum Home-Bildschirm“), dann bleiben die Daten sicher gespeichert und sie startet im Vollbild. Tür-Pin verschieben: Tür öffnen, dann den Pin auf der Karte ziehen.</p></div>
+  <div class="card"><h2>Tipps</h2><p class="muted" style="margin:0">Lege die App auf den Homescreen (Teilen → „Zum Home-Bildschirm“), dann bleiben die Daten sicher gespeichert und sie startet im Vollbild. Tür-Pin verschieben: Tür öffnen, dann den Pin auf der Karte ziehen. Gebiet merken: auf der Karte „Gebiet“ antippen oder eine Stelle lange gedrückt halten.</p></div>
   <p class="muted">Türlog ${VERSION} · Karten: © Geobasis NRW (Luftbild, Hausnummern, ALKIS, dl-de/zero-2-0), © basemap.de/BKG, © OpenStreetMap-Mitwirkende · Adressen: Nominatim/OSM</p>`;
   renderSync();
 }
@@ -943,10 +1007,11 @@ function renderSync(){
 $('#more').addEventListener('input',e=>{if(e.target.id==='syncUrl'){db.settings.url=e.target.value.trim();save();renderSync()}});
 $('#more').addEventListener('change',async e=>{
   if(e.target.id!=='impJson')return;const f=e.target.files[0];if(!f)return;
-  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.houses))throw 0;let add=0;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.houses))throw 0;let add=0,addG=0;
     d.houses.forEach(h=>{const ex=H(h.id);if(!ex){db.houses.push(h);add+=h.visits.length;return}h.visits.forEach(v=>{const i=ex.visits.findIndex(x=>x.id===v.id);if(i<0){ex.visits.push(v);add++}else if((v.upd||0)>(ex.visits[i].upd||0))ex.visits[i]=v});ex.visits.sort((a,b)=>a.ts-b.ts)});
     (d.sessions||[]).forEach(s=>{if(!S(s.id))db.sessions.push(s)});
-    saveNow();drawAll();renderMore();toast(`${add} Besuche importiert`);
+    (Array.isArray(d.gebiete)?d.gebiete:[]).forEach(g=>{if(!g||!g.id||!isFinite(g.lat)||!isFinite(g.lng))return;const ex=G(g.id);if(!ex){db.gebiete.push(Object.assign({name:'',note:'',rating:0,tags:[],status:'offen',created:Date.now()},g));addG++}else if((g.upd||0)>(ex.upd||0))Object.assign(ex,g)});
+    saveNow();drawAll();drawAllGeb();renderMore();toast(`${add} Besuche${addG?` · ${addG} Gebiet${addG===1?'':'e'}`:''} importiert`);
   }catch(err){toast('Datei ist kein Türlog-Backup')}
   e.target.value='';
 });
@@ -958,10 +1023,10 @@ $('#more').addEventListener('click',async e=>{
     try{const j=await (await fetch(db.settings.url)).json();toast(j.ok?'Verbindung steht ✓':'Antwort unerwartet')}catch(err){toast('Keine Verbindung – URL und Freigabe „Jeder“ prüfen')}
   }
   if(b.id==='expCsv')exportCsv();
-  if(b.id==='expJson')download(`tuerlog-backup-${iso(Date.now())}.json`,JSON.stringify({houses:db.houses,sessions:db.sessions,exported:Date.now()}),'application/json');
+  if(b.id==='expJson')download(`tuerlog-backup-${iso(Date.now())}.json`,JSON.stringify({houses:db.houses,sessions:db.sessions,gebiete:db.gebiete,exported:Date.now()}),'application/json');
   if(b.id==='wipe'){
-    const ok=await dlg('<h3>Alle Daten löschen?</h3><p>Alle Türen und Runden auf diesem Handy werden gelöscht. Was schon im Google Sheet ist, bleibt dort. Speichere vorher ein Backup.</p>',[{t:'Abbrechen',v:false,cls:'ghost'},{t:'Endgültig löschen',v:true,cls:'dark'}]);
-    if(!ok)return;const url=db.settings.url;db=blank();db.settings.url=url;saveNow();Object.keys(markers).forEach(removeMarker);drawTrack();renderTop();renderMore();toast('Gelöscht');
+    const ok=await dlg('<h3>Alle Daten löschen?</h3><p>Alle Türen, Runden und Gebiete auf diesem Handy werden gelöscht. Was schon im Google Sheet ist, bleibt dort. Speichere vorher ein Backup.</p>',[{t:'Abbrechen',v:false,cls:'ghost'},{t:'Endgültig löschen',v:true,cls:'dark'}]);
+    if(!ok)return;const url=db.settings.url;db=blank();db.settings.url=url;saveNow();Object.keys(markers).forEach(removeMarker);Object.keys(gMarkers).forEach(removeGebMarker);drawTrack();renderTop();renderMore();toast('Gelöscht');
   }
 });
 
@@ -973,7 +1038,7 @@ function renderLayers(){
   $('#imgSeg').innerHTML=Object.entries(IMGP).map(([k,p])=>`<button data-p="${k}" class="${p.c===m.c&&p.s===m.s&&p.b===m.b?'on':''}">${p.n}</button>`).join('');
   $('#rC').value=m.c;$('#rS').value=m.s;$('#rB').value=m.b;
   $('#oC').textContent=Math.round(m.c*100)+'%';$('#oS').textContent=Math.round(m.s*100)+'%';$('#oB').textContent=Math.round(m.b*100)+'%';
-  $('#hnTog').checked=!!db.settings.hn;$('#trTog').checked=!!db.settings.track;
+  $('#hnTog').checked=!!db.settings.hn;$('#trTog').checked=!!db.settings.track;$('#gbTog').checked=db.settings.gebShow!==false;
   $('#filtSeg').innerHTML=[['all','Alle'],['chance','Chancen'],['termin','Termine'],['today','Heute']].map(([k,l])=>`<button data-f="${k}" class="${db.settings.filter===k?'on':''}">${l}</button>`).join('');
 }
 $('#layerBtn').innerHTML=ico('layers');
@@ -990,20 +1055,208 @@ $('#layers').addEventListener('click',e=>{
 }));
 $('#hnTog').onchange=e=>setHN(e.target.checked);
 $('#trTog').onchange=e=>{db.settings.track=e.target.checked;save();drawTrack()};
+$('#gbTog').onchange=e=>{db.settings.gebShow=e.target.checked;save();drawAllGeb()};
+
+/* ---------- Gebiete: gute Ecken merken, abhaken, Entfernung sehen, Tour planen ---------- */
+const G=id=>db.gebiete.find(g=>g.id===id);
+let gEdit=null,gebAt=null;
+const fKm=m=>m<950?Math.max(10,Math.round(m/10)*10)+' m':(m<9950?(m/1000).toFixed(1).replace('.',','):Math.round(m/1000))+' km';
+const DIRS=['N','NO','O','SO','S','SW','W','NW'];
+function bearing(a,b){const r=Math.PI/180,dl=(b[1]-a[1])*r,y=Math.sin(dl)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos(dl);return (Math.atan2(y,x)/r+360)%360}
+function dirHtml(a,g){const br=bearing(a,[g.lat,g.lng]);return `<span class="gdir"><svg class="ic" viewBox="0 0 24 24" style="transform:rotate(${Math.round(br)}deg)" aria-hidden="true">${ICONS.arrow}</svg>${DIRS[Math.round(br/45)%8]}</span>`}
+/* Entfernung von deinem Standort – ohne GPS von der Kartenmitte */
+function origin(){if(me&&Date.now()-me.ts<30*6e4)return{ll:[me.lat,me.lng],src:'gps'};if(map){const c=map.getCenter();return{ll:[c.lat,c.lng],src:'map'}}return null}
+const gName=a=>[a.place,(a.street||'').replace(/\s+\d+\s*[a-zA-Z]?$/,'')].filter(Boolean).join(' · ');
+/* Türen, die du im Umkreis von 300 m schon erfasst hast */
+function gebStats(g){const p=[g.lat,g.lng];let n=0,t=0,last=0;for(const h of db.houses){if(hav(p,[h.lat,h.lng])>300)continue;for(const v of h.visits){if(!v.status)continue;n++;if(v.status==='termin')t++;if(v.ts>last)last=v.ts}}return{n,t,last}}
+const statsLine=s=>s.n?`Im Umkreis von 300 m: ${s.n} Tür${s.n===1?'':'en'}${s.t?` · ${s.t} Termin${s.t===1?'':'e'}`:''} · zuletzt ${fDate(s.last)}`:'Hier noch keine Türen erfasst';
+function nearGeb(ll,R){let best=null,bd=R;db.gebiete.forEach(g=>{if(g.status==='gestrichen')return;const d=hav(ll,[g.lat,g.lng]);if(d<bd){bd=d;best=g}});return best}
+function gmUrl(stops,o){const ll=g=>g.lat+','+g.lng;const p=new URLSearchParams({api:'1',travelmode:'driving',destination:ll(stops[stops.length-1].g)});if(stops.length>1)p.set('waypoints',stops.slice(0,-1).map(x=>ll(x.g)).join('|'));if(o&&o.src==='map')p.set('origin',o.ll.join(','));return 'https://www.google.com/maps/dir/?'+p.toString()}
+
+/* Fähnchen auf der Karte */
+function gIcon(g){const c=GST[g.status]||GST.offen;return L.divIcon({className:'mkw',iconSize:[30,38],iconAnchor:[15,35],html:`<div class="gk ${g.status}" style="--g:${c.c}"><span class="gp">${ico(c.i)}</span>${g.rating?`<em>${'★'.repeat(g.rating)}</em>`:''}<span class="gl">${esc(g.name||'Gebiet')}</span></div>`})}
+function drawGeb(g){
+  if(!map||!g)return;let m=gMarkers[g.id];
+  if(!m){m=gMarkers[g.id]=L.marker([g.lat,g.lng],{icon:gIcon(g),keyboard:false,zIndexOffset:-500});m.on('click',()=>{if(placing){map.panTo([g.lat,g.lng]);return}openGeb(g.id)})}
+  else m.setIcon(gIcon(g)).setLatLng([g.lat,g.lng]);
+  const show=db.settings.gebShow!==false;
+  if(show&&!map.hasLayer(m))m.addTo(map);if(!show&&map.hasLayer(m))m.remove();
+}
+function removeGebMarker(id){if(gMarkers[id]){gMarkers[id].remove();delete gMarkers[id]}}
+function drawAllGeb(){db.gebiete.forEach(drawGeb)}
+function zoomLab(){if(map)map.getContainer().classList.toggle('zl',map.getZoom()>=14)}
+const renderGebIfOpen=()=>{if($('#geb').classList.contains('on'))renderGeb()};
+
+function addGeb(ll,name,silent){
+  const g={id:uid(),lat:+(+ll.lat).toFixed(6),lng:+(+ll.lng).toFixed(6),name:name||'',note:'',rating:0,tags:[],status:'offen',created:Date.now(),upd:Date.now()};
+  db.gebiete.push(g);save();drawGeb(g);
+  if(!g.name)reverseQ(g.lat,g.lng).then(a=>{if(!g.name&&G(g.id)){g.name=gName(a);g.upd=Date.now();save();drawGeb(g);const i=$('#gName');if(i&&gEdit===g.id&&!i.value)i.value=g.name;renderGebIfOpen()}}).catch(()=>{const i=$('#gName');if(i&&gEdit===g.id&&!i.value)i.placeholder='Name eintippen'});
+  if(!silent)openGeb(g.id);
+  return g;
+}
+function delGeb(g){db.gebiete=db.gebiete.filter(x=>x!==g);removeGebMarker(g.id);save();renderGebIfOpen()}
+function gTouch(g){g.upd=Date.now();save();drawGeb(g)}
+function setGebStatus(g,k){g.status=GST[k]?k:'offen';if(g.status==='gelaufen')g.done=Date.now();else delete g.done;gTouch(g)}
+function closeDlg(v){$('#dlg').classList.remove('on');if(dlgRes){const f=dlgRes;dlgRes=null;f(v)}}
+
+function gebHtml(g){
+  const o=origin(),d=o?hav(o.ll,[g.lat,g.lng]):null;
+  return `<h3>Gebiet</h3>
+  <input class="field" id="gName" value="${esc(g.name)}" placeholder="Name wird gesucht …" autocomplete="off" aria-label="Name des Gebiets">
+  <p class="muted" style="margin:6px 0 0">${d!=null?`${fKm(d)} Luftlinie von ${o.src==='gps'?'dir':'der Kartenmitte'} · `:''}gemerkt am ${fDate(g.created)}</p>
+  <div class="lbl">Potenzial</div><div class="stars">${[1,2,3].map(n=>`<button data-gr="${n}" class="${(g.rating||0)>=n?'on':''}" aria-label="Potenzial ${n} von 3">★</button>`).join('')}</div>
+  <div class="lbl">Was passt?</div><div class="chips">${GTAGS.map(t=>`<button class="chip ${g.tags.includes(t)?'on':''}" data-gt="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+  <div class="lbl">Status</div><div class="seg" style="margin:0">${Object.entries(GST).map(([k,x])=>`<button data-gs="${k}" class="${g.status===k?'on':''}" aria-pressed="${g.status===k}">${x.n}</button>`).join('')}</div>
+  <div class="note"><textarea id="gNote" rows="2" placeholder="Notiz: Was ist dir aufgefallen?">${esc(g.note)}</textarea><button class="mic" data-gmic="1" aria-label="Einsprechen">${ico('mic')}</button></div>
+  <p class="muted" style="margin:10px 0 0">${statsLine(gebStats(g))}</p>
+  <div class="row"><button class="btn sm" data-gx="map">${ico('map')}Auf Karte</button><a class="btn sm" href="${esc(gmUrl([{g}]))}" target="_blank" rel="noopener">${ico('nav')}Route</a><button class="btn sm" data-gx="move">Verschieben</button></div>`;
+}
+async function openGeb(id){
+  const g=G(id);if(!g)return;
+  if(curH)closeSheet();
+  gEdit=id;
+  const r=await dlg(gebHtml(g),[{t:'Löschen',v:'del',cls:'ghost danger'},{t:'Fertig',v:'ok',cls:'dark'}],{nofocus:true});
+  stopRec();gEdit=null;
+  if(!G(id))return;
+  drawGeb(g);renderGebIfOpen();
+  if(r==='del'){
+    const ok=await dlg(`<h3>Gebiet löschen?</h3><p>${esc(g.name||'Dieses Gebiet')} wird entfernt. Deine Türen dort bleiben erhalten.</p>`,[{t:'Abbrechen',v:false,cls:'ghost'},{t:'Löschen',v:true,cls:'dark'}]);
+    if(ok){delGeb(g);toast('Gebiet gelöscht')}else openGeb(id);
+  }
+  else if(r==='map')showGebOnMap(g);
+  else if(r==='move'){showTab('map');startPlace(g.id)}
+}
+function showGebOnMap(g){showTab('map');if(!map)return;follow=false;renderLoc();map.setView([g.lat,g.lng],Math.max(map.getZoom(),17))}
+$('#dlgBox').addEventListener('click',e=>{
+  if(!gEdit)return;const g=G(gEdit);if(!g)return;
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.gr){const n=+b.dataset.gr;g.rating=g.rating===n?0:n;$('#dlgBox').querySelectorAll('[data-gr]').forEach(x=>x.classList.toggle('on',+x.dataset.gr<=g.rating));gTouch(g);return}
+  if(b.dataset.gt!==undefined){const t=b.dataset.gt;g.tags=g.tags.includes(t)?g.tags.filter(x=>x!==t):[...g.tags,t];b.classList.toggle('on');gTouch(g);return}
+  if(b.dataset.gs){setGebStatus(g,b.dataset.gs);$('#dlgBox').querySelectorAll('[data-gs]').forEach(x=>{const on=x.dataset.gs===g.status;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});return}
+  if(b.dataset.gmic){dictate($('#gNote'),b);return}
+  if(b.dataset.gx){stopRec();closeDlg(b.dataset.gx)}
+});
+$('#dlgBox').addEventListener('input',e=>{
+  if(!gEdit)return;const g=G(gEdit);if(!g)return;
+  if(e.target.id==='gName'){g.name=e.target.value;gTouch(g)}
+  if(e.target.id==='gNote'){g.note=e.target.value;gTouch(g)}
+});
+
+/* Fadenkreuz: Karte aufs Gebiet schieben, dann merken */
+function startPlace(id){
+  if(!map){if(!id&&me)addGeb({lat:me.lat,lng:me.lng});else toast('Karte nicht geladen – Gebiet geht gerade nur am eigenen Standort');return}
+  if(curH)closeSheet();$('#layers').classList.remove('on');
+  placing={id:id||null};follow=false;renderLoc();
+  const g=id&&G(id);if(g)map.setView([g.lat,g.lng],Math.max(map.getZoom(),17));
+  $('#placeTxt').textContent=g?'Schieb die Karte, bis das Kreuz an der neuen Stelle liegt.':'Schieb die Karte, bis das Kreuz auf dem Gebiet liegt – oder tippe auf die Stelle.';
+  $('#placeOk').textContent=g?'Hierher verschieben':'Gebiet hier merken';
+  document.body.classList.add('placing');
+}
+function endPlace(){placing=null;document.body.classList.remove('placing')}
+$('#placeNo').onclick=endPlace;
+$('#placeOk').onclick=()=>{
+  const p=placing;if(!p||!map)return;const c=map.getCenter();endPlace();
+  if(p.id){const g=G(p.id);if(!g)return;g.lat=+c.lat.toFixed(6);g.lng=+c.lng.toFixed(6);gTouch(g);toast('Gebiet verschoben');openGeb(g.id);return}
+  addGeb(c);
+};
+$('#gebBtn').innerHTML=ico('flag')+'<span>Gebiet</span>';
+$('#gebBtn').onclick=()=>startPlace();
+
+/* Tour: die nächsten offenen Gebiete hintereinander (Google Maps nimmt auf dem Handy bis zu 4 Stopps) */
+function tourStops(max){
+  const o=origin();if(!o)return[];let cur=o.ll;const pool=db.gebiete.filter(g=>g.status==='offen'),out=[];
+  while(pool.length&&out.length<(max||4)){let bi=0,bd=Infinity;pool.forEach((g,i)=>{const d=hav(cur,[g.lat,g.lng]);if(d<bd){bd=d;bi=i}});const g=pool.splice(bi,1)[0];out.push({g,d:bd});cur=[g.lat,g.lng]}
+  return out;
+}
+async function showTour(){
+  const o=origin();if(!o){toast('Noch kein Standort');return}
+  const st=tourStops(4);if(!st.length){toast('Keine offenen Gebiete');return}
+  const tot=st.reduce((a,x)=>a+x.d,0);
+  await dlg(`<h3>Tour: ${st.length===1?'nächstes Gebiet':`die ${st.length} nächsten Gebiete`}</h3><p>Immer zum nächstgelegenen offenen Gebiet${o.src==='map'?', ab Kartenmitte':''} (Luftlinie):</p>
+  <ol class="tour">${st.map(x=>`<li><b>${esc(x.g.name||'Gebiet')}</b><span>${fKm(x.d)}</span></li>`).join('')}</ol>
+  <p>Zusammen ca. ${fKm(tot)} Luftlinie.</p>
+  <a class="btn dark" style="width:100%" href="${esc(gmUrl(st,o))}" target="_blank" rel="noopener">${ico('nav')}In Google Maps öffnen</a>
+  <p class="muted" style="margin:8px 0 0">Google Maps nimmt auf dem Handy bis zu 4 Stopps. Abgefahrene Gebiete in der Liste abhaken, dann schlägt die nächste Tour die übrigen vor.</p>`,
+  [{t:'Schließen',cls:'ghost',v:null}],{nofocus:true});
+}
+
+/* Liste einfügen – z. B. Vorschläge aus deinem Gebietssuche-Chat mit Claude */
+function parseGeb(txt){
+  const out=[];
+  String(txt||'').split(/\r?\n/).forEach(line=>{
+    const m=line.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||line.match(/(-?\d{1,2}\.\d{3,})\s*[,;]\s*(-?\d{1,3}\.\d{3,})/)||line.match(/(-?\d{1,2}\.\d{3,})\s+(-?\d{1,3}\.\d{3,})/);
+    if(!m)return;
+    let lat=+m[1],lng=+m[2];
+    if(lat>=5&&lat<=16&&lng>=47&&lng<=56)[lat,lng]=[lng,lat];
+    if(!(lat>=-90&&lat<=90&&lng>=-180&&lng<=180))return;
+    const pm=line.match(/\/maps\/place\/([^\/@?]+)/);let pn='';if(pm){try{pn=decodeURIComponent(pm[1].replace(/\+/g,' ')).trim()}catch(e){}}
+    const name=line.replace(/https?:\/\/\S+/g,'').replace(m[0],'').replace(/\(\s*\)|\[\s*\]/g,'').replace(/^\s*(?:[-*•]|\d+[.)])\s*/,'').replace(/^[\s\-–—:;,|]+|[\s\-–—:;,|(]+$/g,'').trim();
+    out.push({lat,lng,name:name||pn});
+  });
+  return out;
+}
+async function importGeb(){
+  const txt=await dlg(`<h3>Gebiete einfügen</h3><p>Eine Zeile pro Gebiet mit Name und Koordinaten, z. B. aus deinem Gebietssuche-Chat mit Claude. Google-Maps-Links mit Koordinaten gehen auch.</p><textarea class="cp" id="gImpTxt" style="height:160px" placeholder="Hamich Neubauecke – 50.7795, 6.3170"></textarea>`,
+    [{t:'Abbrechen',v:null,cls:'ghost'},{t:'Einfügen',cls:'dark',v:()=>$('#gImpTxt').value}]);
+  if(!txt)return;
+  const items=parseGeb(txt);if(!items.length){toast('Keine Koordinaten gefunden');return}
+  let add=0,dup=0;
+  items.forEach(it=>{if(db.gebiete.some(g=>hav([g.lat,g.lng],[it.lat,it.lng])<60)){dup++;return}addGeb(it,it.name,true);add++});
+  renderGebIfOpen();toast(`${add} Gebiet${add===1?'':'e'} eingefügt${dup?` · ${dup} gab es schon`:''}`);
+}
+
+/* Gebiete-Seite */
+function renderGeb(){
+  const o=origin(),f=db.settings.gebFilter||'offen',so=db.settings.gebSort||'dist';
+  const all=db.gebiete.map(g=>({g,d:o?hav(o.ll,[g.lat,g.lng]):null}));
+  const cnt={offen:0,gelaufen:0,gestrichen:0};all.forEach(x=>{cnt[x.g.status]=(cnt[x.g.status]||0)+1});
+  const xs=f==='alle'?all:all.filter(x=>x.g.status===f);
+  const byD=(a,b)=>(a.d??1e12)-(b.d??1e12);
+  xs.sort(so==='rating'?((a,b)=>((b.g.rating||0)-(a.g.rating||0))||byD(a,b)):so==='new'?((a,b)=>b.g.created-a.g.created):byD);
+  const oTxt=!o?'':o.src==='gps'?'Entfernung von deinem Standort (Luftlinie)':'Noch kein GPS – Entfernung von der Kartenmitte (Luftlinie)';
+  const row=x=>{const g=x.g,c=GST[g.status]||GST.offen,r=g.rating||0;return `<div class="gitem" data-g="${g.id}">
+   <div class="gh"><div class="gn"><b>${esc(g.name||'Gebiet ohne Namen')}</b>${r?`<span class="gstar" aria-label="Potenzial ${r} von 3">${'★'.repeat(r)}<i>${'★'.repeat(3-r)}</i></span>`:''}</div>
+    ${x.d!=null?`<div class="gd"><b>${fKm(x.d)}</b>${dirHtml(o.ll,g)}</div>`:''}</div>
+   <div class="s"><span class="tag" style="--c:${c.c}">${c.n}</span>${g.tags.map(t=>`<span class="gtag">${esc(t)}</span>`).join('')}</div>
+   <p class="muted gline">${statsLine(gebStats(g))}</p>
+   ${g.note?`<q>${esc(g.note)}</q>`:''}
+   <div class="ga"><button class="btn sm ${g.status==='gelaufen'?'on':''}" data-ga="done" aria-pressed="${g.status==='gelaufen'}">${ico('check')}${g.status==='gelaufen'?`Gelaufen${g.done?' '+fDate(g.done):''}`:'Abhaken'}</button><button class="btn sm" data-ga="map">${ico('map')}Karte</button><a class="btn sm" href="${esc(gmUrl([{g}]))}" target="_blank" rel="noopener">${ico('nav')}Route</a></div></div>`};
+  $('#geb').innerHTML=`<h1>Gebiete</h1>
+  ${oTxt?`<p class="muted" style="margin:-4px 0 12px">${oTxt}</p>`:''}
+  <div class="row" style="margin:0 0 12px"><button class="btn dark" id="gAdd">${ico('flag')}Gebiet merken</button><button class="btn" id="gTour">${ico('nav')}Tour planen</button><button class="btn" id="gImp">Liste einfügen</button></div>
+  ${db.gebiete.length?`<div class="seg">${[['offen','Offen'],['gelaufen','Gelaufen'],['gestrichen','Gestrichen'],['alle','Alle']].map(([k,l])=>`<button data-gf="${k}" class="${f===k?'on':''}">${l} ${k==='alle'?db.gebiete.length:cnt[k]}</button>`).join('')}</div>
+  <div class="seg">${[['dist','Nächste zuerst'],['rating','Bestes Potenzial'],['new','Neueste']].map(([k,l])=>`<button data-gso="${k}" class="${so===k?'on':''}">${l}</button>`).join('')}</div>
+  <div class="card">${xs.length?xs.map(row).join(''):`<p class="muted" style="margin:0">${f==='offen'?'Alle Gebiete abgehakt – merk dir neue Ecken oder füg eine Liste ein.':'Keine Gebiete in dieser Liste.'}</p>`}</div>`
+  :`<div class="card"><h2>Noch keine Gebiete gemerkt</h2><p class="muted" style="margin:0">Siehst du unterwegs oder im Luftbild eine gute Ecke? Tippe auf der Karte auf „Gebiet“ oder halte die Stelle lange gedrückt. Hier siehst du dann alle Gebiete mit Entfernung, hakst sie ab und planst eine Tour.</p></div>`}`;
+}
+$('#geb').addEventListener('click',e=>{
+  const b=e.target.closest('button,a,.gitem');if(!b||b.tagName==='A')return;
+  if(b.id==='gAdd'){showTab('map');startPlace();return}
+  if(b.id==='gTour'){showTour();return}
+  if(b.id==='gImp'){importGeb();return}
+  if(b.dataset.gf){db.settings.gebFilter=b.dataset.gf;save();renderGeb();return}
+  if(b.dataset.gso){db.settings.gebSort=b.dataset.gso;save();renderGeb();return}
+  const it=b.closest('.gitem'),g=it&&G(it.dataset.g);if(!g)return;
+  if(b.dataset.ga==='map'){showGebOnMap(g);return}
+  if(b.dataset.ga==='done'){setGebStatus(g,g.status==='gelaufen'?'offen':'gelaufen');renderGeb();toast(g.status==='gelaufen'?'Abgehakt ✓':'Wieder offen');return}
+  openGeb(g.id);
+});
 
 /* ---------- Tabs ---------- */
 function renderTabs(){
   const n=dirtyCount();
-  const t=[['map','map','Karte'],['stats','chart','Auswertung'],['more','gear','Einstellungen']];
+  const t=[['map','map','Karte'],['geb','flag','Gebiete'],['stats','chart','Auswertung'],['more','gear','Einstellungen']];
   document.querySelectorAll('#tabs button').forEach((b,i)=>{b.innerHTML=ico(t[i][1])+`<span>${t[i][2]}</span>`+(t[i][0]==='more'&&db.settings.url&&n>9?`<span class="badge">${n}</span>`:'')});
 }
 function showTab(k){
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k));
-  $('#stats').classList.toggle('on',k==='stats');$('#more').classList.toggle('on',k==='more');
+  $('#stats').classList.toggle('on',k==='stats');$('#more').classList.toggle('on',k==='more');$('#geb').classList.toggle('on',k==='geb');
+  if(k!=='map'&&placing)endPlace();
   $('#layers').classList.remove('on');
   if(k!=='map'&&curH)closeSheet();
   if(k==='stats'){renderStats();$('#stats').scrollTop=0}
   if(k==='more')renderMore();
+  if(k==='geb'){renderGeb();$('#geb').scrollTop=0}
   if(k==='map'&&map)setTimeout(()=>map.invalidateSize(),50);
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
@@ -1011,7 +1264,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dat
 /* ---------- Start ---------- */
 autoEnd();renderTabs();renderTop();renderLoc();initMap();
 if(db.settings.url)setTimeout(sync,2500);
-window.__tl={db:()=>db,newHouse,openHouse,closeSheet,calc,report,visitRow,sessRow,sendToday,dayStart,stage,tipsIn,stageCheck,showFocus};
+window.__tl={db:()=>db,newHouse,openHouse,closeSheet,calc,report,visitRow,sessRow,sendToday,dayStart,stage,tipsIn,stageCheck,showFocus,addGeb,openGeb,renderGeb,parseGeb,tourStops,gebStats,origin,startPlace,G,gmUrl,showTab};
 }
 </script>
 </body>
