@@ -267,6 +267,7 @@ ol.tour li span{color:var(--mut);margin-left:6px;font-size:14px}
  .page{padding-left:max(14px,calc(50vw - 380px));padding-right:max(14px,calc(50vw - 380px))}
  #dlg{align-items:center}
 }
+#compass svg{width:30px;height:30px;transition:transform .05s linear}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -276,6 +277,7 @@ ol.tour li span{color:var(--mut);margin-left:6px;font-size:14px}
 
 <header id="top">
   <button id="sessBtn" class="pill" aria-label="Runde"></button>
+  <button id="compass" class="round" aria-label="Karte nach Norden ausrichten" hidden></button>
   <button id="layerBtn" class="round" aria-label="Kartenansicht"></button>
 </header>
 <button id="focus" aria-label="Fokus deiner Trainingsstufe"></button>
@@ -307,6 +309,7 @@ ol.tour li span{color:var(--mut);margin-left:6px;font-size:14px}
   <div class="tog"><span>Gelaufene Route</span><input type="checkbox" id="trTog"></div>
   <div class="tog"><span>Gebiete (Fähnchen &amp; Zonen)</span><input type="checkbox" id="gbTog"></div>
   <div class="tog"><span>Ortsnamen</span><input type="checkbox" id="plTog"></div>
+  <div class="tog" id="rotRow"><span>Karte mit zwei Fingern drehen</span><input type="checkbox" id="rotTog"></div>
   <div class="lbl">Häuser hervorheben</div>
   <div class="seg" id="lookSeg" style="margin:0 0 4px"></div>
   <p class="muted" style="margin:0 0 6px;font-size:12.5px">Alles außer den Häusern wird grau, hell oder dunkel – ab Ortsteil-Zoom.</p>
@@ -331,6 +334,7 @@ ol.tour li span{color:var(--mut);margin-left:6px;font-size:14px}
 <div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate.js"></script>
 <script>
 {
 /* ---------- Grundlagen ---------- */
@@ -343,7 +347,7 @@ const fTime=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinute
 const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fDur=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+pad(m%60)+' h'};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
-const VERSION='1.7';
+const VERSION='1.8';
 
 const ICONS={
  door:'<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M4 21h16"/><path d="M14.5 12.5h.01" stroke-width="3"/>',
@@ -414,7 +418,7 @@ const OBJ=['Kein Bedarf','Zu teuer','Mieter','Hat schon Angebot','Lohnt sich nic
 
 /* ---------- Speicher ---------- */
 const KEY='tuerlog.v1';
-const blank=()=>({houses:[],sessions:[],gebiete:[],active:null,settings:{base:'luft',hn:true,track:true,filter:'all',url:'',img:{c:1,s:1,b:1},stufe:1,gebShow:true,gebFilter:'offen',gebSort:'dist',look:'aus',places:true,pro:'kraeftig'},dirty:{v:{},s:{},del:[]},lastSync:0});
+const blank=()=>({houses:[],sessions:[],gebiete:[],active:null,settings:{base:'luft',hn:true,track:true,filter:'all',url:'',img:{c:1,s:1,b:1},stufe:1,gebShow:true,gebFilter:'offen',gebSort:'dist',look:'aus',places:true,pro:'kraeftig',rot:true,bearing:0},dirty:{v:{},s:{},del:[]},lastSync:0});
 let db=null;
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){db=null}
 if(!db||!Array.isArray(db.houses))db=blank();
@@ -624,8 +628,10 @@ function drawTrack(){
 }
 function initMap(){
   if(!hasL){$('#nomap').style.display='grid';return}
-  map=L.map('map',{zoomControl:false,attributionControl:false,maxZoom:21,zoomSnap:.5}).setView(db.settings.view||[50.7753,6.0839],db.settings.zoom||15);
-  [['dimsat',350],['dimlum',351],['roofs',352],['hn',360],['zones',390],['places',450]].forEach(([n,z])=>{const el=map.createPane(n);el.style.zIndex=z;el.style.pointerEvents='none'});
+  const rotOk=canRot&&db.settings.rot!==false;
+  map=L.map('map',{zoomControl:false,attributionControl:false,maxZoom:21,zoomSnap:.5,rotate:canRot,touchRotate:rotOk,rotateControl:false,shiftKeyRotate:canRot,bearing:rotOk?(+db.settings.bearing||0):0}).setView(db.settings.view||[50.7753,6.0839],db.settings.zoom||15);
+  [['dimsat',350],['dimlum',351],['roofs',352],['hn',360],['zones',390],['places',450]].forEach(([n,z])=>{const el=map.createPane(n,n==='places'?map._norotatePane:map._rotatePane);el.style.zIndex=z;el.style.pointerEvents='none'});
+  map.on('rotate',onRotate);onRotate();
   L.control.attribution({position:'bottomleft',prefix:false}).addAttribution('Häuser &amp; Orte © OpenStreetMap').addTo(map);
   setBase(db.settings.base);setHN(db.settings.hn);applyImg();
   map.on('click',e=>{if(zoning){addZonePt(e.latlng);return}if(placing){map.panTo(e.latlng);return}if(Date.now()-lastCtx<900)return;if($('#layers').classList.contains('on')){$('#layers').classList.remove('on');return}if(curH){closeSheet();return}newHouse(e.latlng)});
@@ -1075,7 +1081,7 @@ function renderMore(){
   <div class="card"><h2>Daten auf diesem Handy</h2><p class="muted" style="margin-top:-4px">${n} Besuche · ${db.houses.length} Häuser · ${db.sessions.length} Runden · ${db.gebiete.length} Gebiete</p>
    <div class="row"><button class="btn" id="expCsv">CSV exportieren</button><button class="btn" id="expJson">Backup speichern</button><label class="btn" for="impJson">Backup laden</label><input type="file" id="impJson" accept=".json,application/json" hidden></div>
    <div class="row"><button class="btn ghost danger" id="wipe">Alle Daten löschen</button></div></div>
-  <div class="card"><h2>Tipps</h2><p class="muted" style="margin:0">Lege die App auf den Homescreen (Teilen → „Zum Home-Bildschirm“), dann bleiben die Daten sicher gespeichert und sie startet im Vollbild. Tür-Pin verschieben: Tür öffnen, dann den Pin auf der Karte ziehen. Gebiet merken: auf der Karte „Gebiet“ antippen oder eine Stelle lange gedrückt halten – dort kannst du auch eine Zone zeichnen.</p></div>
+  <div class="card"><h2>Tipps</h2><p class="muted" style="margin:0">Lege die App auf den Homescreen (Teilen → „Zum Home-Bildschirm“), dann bleiben die Daten sicher gespeichert und sie startet im Vollbild. Tür-Pin verschieben: Tür öffnen, dann den Pin auf der Karte ziehen. Karte drehen: mit zwei Fingern drehen, der Kompass oben bringt sie zurück nach Norden. Gebiet merken: auf der Karte „Gebiet“ antippen oder eine Stelle lange gedrückt halten – dort kannst du auch eine Zone zeichnen.</p></div>
   <p class="muted">Türlog ${VERSION} · Karten: © Geobasis NRW (Luftbild, Hausnummern, ALKIS, dl-de/zero-2-0), © basemap.de/BKG, © OpenStreetMap-Mitwirkende · Adressen: Nominatim/OSM · Häuser &amp; Ortsnamen: OpenStreetMap über Overpass</p>`;
   renderSync();
 }
@@ -1120,7 +1126,7 @@ function renderLayers(){
   $('#imgSeg').innerHTML=Object.entries(IMGP).map(([k,p])=>`<button data-p="${k}" class="${p.c===m.c&&p.s===m.s&&p.b===m.b?'on':''}">${p.n}</button>`).join('');
   $('#rC').value=m.c;$('#rS').value=m.s;$('#rB').value=m.b;
   $('#oC').textContent=Math.round(m.c*100)+'%';$('#oS').textContent=Math.round(m.s*100)+'%';$('#oB').textContent=Math.round(m.b*100)+'%';
-  $('#hnTog').checked=!!db.settings.hn;$('#trTog').checked=!!db.settings.track;$('#gbTog').checked=db.settings.gebShow!==false;$('#plTog').checked=db.settings.places!==false;
+  $('#hnTog').checked=!!db.settings.hn;$('#trTog').checked=!!db.settings.track;$('#gbTog').checked=db.settings.gebShow!==false;$('#plTog').checked=db.settings.places!==false;$('#rotTog').checked=db.settings.rot!==false;$('#rotRow').hidden=!canRot;
   $('#lookSeg').innerHTML=Object.entries(LOOKS).map(([k,x])=>`<button data-lk="${k}" class="${(db.settings.look||'aus')===k?'on':''}" aria-pressed="${(db.settings.look||'aus')===k}">${x.n}</button>`).join('');
   $('#filtSeg').innerHTML=[['all','Alle'],['chance','Chancen'],['termin','Termine'],['today','Heute']].map(([k,l])=>`<button data-f="${k}" class="${db.settings.filter===k?'on':''}">${l}</button>`).join('');
 }
@@ -1142,6 +1148,7 @@ $('#hnTog').onchange=e=>setHN(e.target.checked);
 $('#trTog').onchange=e=>{db.settings.track=e.target.checked;save();drawTrack()};
 $('#gbTog').onchange=e=>{db.settings.gebShow=e.target.checked;save();drawAllGeb()};
 $('#plTog').onchange=e=>{db.settings.places=e.target.checked;save();wantP()};
+$('#rotTog').onchange=e=>{db.settings.rot=e.target.checked;save();if(!map||!canRot)return;if(e.target.checked)map.touchRotate.enable();else{map.touchRotate.disable();northUp()}};
 
 /* ---------- Gebiete: gute Ecken merken, abhaken, Entfernung sehen, Tour planen ---------- */
 const G=id=>db.gebiete.find(g=>g.id===id);
@@ -1451,6 +1458,32 @@ function showP(){
   places.forEach(p=>{const v=on.has(p);if(v&&!map.hasLayer(p.mk))p.mk.addTo(map);if(!v&&map.hasLayer(p.mk))p.mk.remove()});
 }
 
+/* ---------- Karte drehen ---------- */
+const canRot=hasL&&!!(L.Map&&L.Map.prototype.setBearing&&L.Map.TouchGestures);
+/* Erst ab ca. 14° Drehung mitdrehen – beim normalen Zoomen soll sich nichts verdrehen */
+if(canRot){const P=L.Map.TouchGestures.prototype,os=P._onTouchStart,om=P._onTouchMove,oe=P._onTouchEnd;
+  P._onTouchStart=function(e){this._rotOn=false;this._rotOff=0;this._rotB0=this._map.getBearing();return os.call(this,e)};
+  P._onTouchMove=function(e){const m=this._map,sb=m.setBearing,self=this;
+    m.setBearing=function(b){const d=((b-self._rotB0)%360+540)%360-180;if(!self._rotOn){if(Math.abs(d)<14)return;self._rotOn=true;self._rotOff=d>0?14:-14}sb.call(m,b-self._rotOff)};
+    try{return om.call(this,e)}finally{m.setBearing=sb}};
+  P._onTouchEnd=function(e){const r=oe.call(this,e);const m=this._map,b=m.getBearing(),d=((b%360)+540)%360-180;if(this._rotOn&&Math.abs(d)<6)northUp(true);return r};
+}
+const COMPASS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l3.6 9.5H8.4z" fill="#e03131"/><path d="M12 21.5L8.4 12h7.2z" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="#fff"/></svg>';
+$('#compass').innerHTML=COMPASS;
+let rotSaveT=null;
+function onRotate(){
+  if(!map||!map.getBearing)return;const b=map.getBearing(),d=((b%360)+540)%360-180;
+  const c=$('#compass');c.hidden=Math.abs(d)<0.5;c.querySelector('svg').style.transform=`rotate(${-b}deg)`;
+  clearTimeout(rotSaveT);rotSaveT=setTimeout(()=>{db.settings.bearing=+b.toFixed(1);save();showP()},250);
+}
+/* Kompass antippen: sanft zurück nach Norden */
+function northUp(quick){
+  if(!map||!map.getBearing)return;const b0=map.getBearing(),d=((0-b0)%360+540)%360-180,t0=performance.now(),dur=quick?160:320;
+  const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-(1-k)**3;map.setBearing(b0+d*e);if(k<1)requestAnimationFrame(step);else{map.setBearing(0);map.fire('moveend')}};
+  requestAnimationFrame(step);
+}
+$('#compass').onclick=()=>northUp();
+
 /* ---------- Tabs ---------- */
 function renderTabs(){
   const n=dirtyCount();
@@ -1474,7 +1507,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dat
 /* ---------- Start ---------- */
 autoEnd();renderTabs();renderTop();renderLoc();initMap();
 if(db.settings.url)setTimeout(sync,2500);
-window.__tl={db:()=>db,newHouse,openHouse,closeSheet,calc,report,visitRow,sessRow,sendToday,dayStart,stage,tipsIn,stageCheck,showFocus,addGeb,openGeb,renderGeb,parseGeb,tourStops,gebStats,origin,startPlace,G,gmUrl,showTab,startZone,addZonePt,inPoly,places:()=>places,bld:()=>bld,showP,map:()=>map,proc,PRO,proFail:()=>proFail};
+window.__tl={db:()=>db,newHouse,openHouse,closeSheet,calc,report,visitRow,sessRow,sendToday,dayStart,stage,tipsIn,stageCheck,showFocus,addGeb,openGeb,renderGeb,parseGeb,tourStops,gebStats,origin,startPlace,G,gmUrl,showTab,startZone,addZonePt,inPoly,places:()=>places,bld:()=>bld,showP,map:()=>map,proc,PRO,proFail:()=>proFail,northUp,canRot};
 }
 </script>
 </body>
