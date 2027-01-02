@@ -36,6 +36,22 @@ input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:va
 #sessBtn .area{overflow:hidden;text-overflow:ellipsis}
 #sessBtn .m{color:var(--mut);font-weight:500;font-variant-numeric:tabular-nums}
 #sessBtn .warn{color:#e8590c}
+#sessBtn{gap:8px;padding:0 12px 0 16px;container-type:inline-size}
+#sessBtn .info{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;flex:1 1 auto;overflow:hidden}
+#sessBtn .info>span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#sessBtn .info .area{font-size:15px}
+#sessBtn .info .m{font-size:12.5px}
+#sessBtn .nums{display:flex;gap:2px;flex:none;margin-left:auto}
+#sessBtn .n{display:flex;flex-direction:column;align-items:center;min-width:40px;padding:0 3px;line-height:1;position:relative}
+#sessBtn .n em{position:absolute;top:-5px;right:-11px;z-index:1;box-shadow:0 0 0 2px var(--panel);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e8590c;color:#fff;font:700 11px/17px system-ui,sans-serif;font-style:normal;text-align:center}
+#sessBtn .n+.n{border-left:1px solid var(--line,rgba(127,127,127,.25))}
+#sessBtn .n b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+#sessBtn .n i{font-style:normal;font-size:11px;font-weight:600;color:var(--mut);margin-top:3px}
+#sessBtn .n.t b{color:#2b8a3e}
+@media(max-width:374px){#sessBtn .dot{display:none}#sessBtn .n{min-width:34px;padding:0 3px}#sessBtn .n i{font-size:10.5px}}
+/* wenig Platz (z. B. Kompass sichtbar): Zahlen haben Vorrang, Gebietsname weicht */
+@container (max-width:215px){#sessBtn .info{display:none}#sessBtn .nums{flex:1;margin-left:0;justify-content:space-evenly}}
+#compass[hidden]{display:none}
 .round{width:46px;height:46px;border-radius:50%;border:0;background:var(--panel);box-shadow:0 2px 10px rgba(0,0,0,.22);display:grid;place-items:center;flex:none}
 .round.on{background:#1c7ed6;color:#fff}
 #fabs{position:fixed;z-index:1000;right:12px;bottom:calc(var(--tabs) + var(--sb) + 26px);display:flex;flex-direction:column;align-items:flex-end;gap:10px}
@@ -347,7 +363,7 @@ const fTime=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinute
 const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const fDur=ms=>{const m=Math.max(0,Math.round(ms/60000));return Math.floor(m/60)+':'+pad(m%60)+' h'};
 const pct=(a,b)=>b?Math.round(a/b*100):0;
-const VERSION='1.8';
+const VERSION='1.9';
 
 const ICONS={
  door:'<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21M4 21h16"/><path d="M14.5 12.5h.01" stroke-width="3"/>',
@@ -711,10 +727,20 @@ $('#focus').onclick=showFocus;
 function renderTop(){
   renderFocus();
   const s=activeS(),b=$('#sessBtn');
-  if(!s){b.innerHTML=ico('play')+'<span>Runde starten</span>';return}
-  const xs=sessVisits(s.id);const open=xs.filter(x=>!x.v.status).length;
-  b.innerHTML=`<span class="dot"></span><span class="area">${esc(s.area)}</span><span class="m">${fDur(sessDur(s))}</span><span class="m">${xs.length} ${xs.length===1?'Tür':'Türen'}</span>${open?`<span class="warn">${open} offen</span>`:''}`;
+  if(!s){
+    const t=topNums(x=>x.v.ts>=dayStart());
+    if(!t.d){b.innerHTML=ico('play')+'<span>Runde starten</span>';b.setAttribute('aria-label','Runde starten');return}
+    b.innerHTML=ico('play')+`<span class="info" style="min-width:44px"><span class="area">Heute</span><span class="m">Runde starten</span></span>`+numsHtml(t);
+    b.setAttribute('aria-label',`Runde starten. Heute ${t.d} Türen, ${t.o} geöffnet, ${t.t} Termine`);return;
+  }
+  const t=topNums(x=>x.v.sid===s.id),open=sessVisits(s.id).filter(x=>!x.v.status).length;
+  b.innerHTML=`<span class="dot"></span><span class="info"><span class="area">${esc(s.area)}</span><span class="m">${fDur(sessDur(s))}</span></span>`+numsHtml(t,open);
+  b.setAttribute('aria-label',`Runde ${s.area}: ${t.d} Türen, ${t.o} geöffnet, ${t.t} Termine${open?`, ${open} noch ohne Ergebnis`:''}`);
 }
+/* Zähler für die Leiste: Türen (mit Ergebnis) · geöffnet ohne PV · Termine */
+function topNums(fn){const st=calc(fn);return{d:st.done.length,o:st.opened,t:st.cnt.termin,pv:st.cnt.pv}}
+function numsHtml(t,open){return `<span class="nums"><span class="n"><b>${t.d}</b><i>${t.d===1?'Tür':'Türen'}</i>${open?`<em title="noch ohne Ergebnis">${open}</em>`:''}</span><span class="n"><b>${t.o}</b><i>geöffnet</i></span><span class="n t"><b>${t.t}</b><i>${t.t===1?'Termin':'Termine'}</i></span></span>`}
+function quoteLine(t){return `${t.d} ${t.d===1?'Tür':'Türen'} · ${t.o} geöffnet${t.d?` (${pct(t.o,t.d)} %)`:''} · ${t.t} ${t.t===1?'Termin':'Termine'}${t.o?` (${pct(t.t,t.o)} % der Geöffneten)`:''}${t.pv?` · ${t.pv} mit PV nicht mitgezählt`:''}`}
 $('#sessBtn').onclick=async()=>{
   const s=activeS();
   if(!s){
@@ -723,8 +749,8 @@ $('#sessBtn').onclick=async()=>{
     if(v){startSession(v);toast('Runde gestartet – viel Erfolg!')}
     return;
   }
-  const xs=sessVisits(s.id);
-  const r=await dlg(`<h3>Runde: ${esc(s.area)}</h3><p>Seit ${fTime(s.start)} Uhr · ${fDur(sessDur(s))} · ${xs.length} Türen</p><input class="field" id="areaIn" value="${esc(s.area)}" aria-label="Gebiet umbenennen">`,[{t:'Schließen',v:'close',cls:'ghost'},{t:'Runde beenden',v:'end',cls:'dark'}]);
+  const tn=topNums(x=>x.v.sid===s.id),op=sessVisits(s.id).filter(x=>!x.v.status).length;
+  const r=await dlg(`<h3>Runde: ${esc(s.area)}</h3><p>Seit ${fTime(s.start)} Uhr · ${fDur(sessDur(s))}</p><p>${quoteLine(tn)}</p>${op?`<p class="warn" style="color:#e8590c">${op} ${op===1?'Tür':'Türen'} noch ohne Ergebnis – zählen erst mit, wenn du ein Ergebnis antippst.</p>`:''}<input class="field" id="areaIn" value="${esc(s.area)}" aria-label="Gebiet umbenennen">`,[{t:'Schließen',v:'close',cls:'ghost'},{t:'Runde beenden',v:'end',cls:'dark'}]);
   const inp=$('#areaIn');
   if(r&&inp&&inp.value.trim()&&inp.value.trim()!==s.area){s.area=inp.value.trim();markS(s);renderTop()}
   if(r==='end'){s.end=Date.now();db.active=null;markS(s);renderTop();sync();showSummary(s)}
@@ -733,7 +759,7 @@ function showSummary(s){
   const st=calc(x=>x.v.sid===s.id,[s]);
   dlg(`<h3>Runde beendet: ${esc(s.area)}</h3><p>${fTime(s.start)}–${fTime(s.end)} Uhr</p>
   <div class="sum"><div class="kpi"><b>${fDur(sessDur(s)).replace(' h','')}</b><span>Stunden</span></div><div class="kpi"><b>${st.done.length}</b><span>Türen</span></div><div class="kpi"><b>${st.cnt.termin}</b><span>Termine</span></div>
-  <div class="kpi"><b>${pct(st.opened,st.done.length)}%</b><span>geöffnet</span></div><div class="kpi"><b>${st.cnt.wieder}</b><span>Wiederkommen</span></div><div class="kpi"><b>${st.pairs.length?pct(st.hits,st.pairs.length)+'%':'–'}</b><span>DISG richtig</span></div></div>`,
+  <div class="kpi"><b>${pct(st.opened,st.done.length)}%</b><span>geöffnet (${st.opened}, ohne PV)</span></div><div class="kpi"><b>${st.cnt.wieder}</b><span>Wiederkommen</span></div><div class="kpi"><b>${st.pairs.length?pct(st.hits,st.pairs.length)+'%':'–'}</b><span>DISG richtig</span></div></div>`,
   [{t:'Fertig',v:null,cls:'ghost'},{t:'An Claude senden',cls:'dark',v:()=>{shareText(report(x=>x.v.sid===s.id,'Runde '+s.area+', '+dayTitle(s.start)),'Türlog '+fDate(s.start));return null}}]);
 }
 
@@ -902,7 +928,7 @@ function calc(fn,sessOverride){
   const list=allVisits().filter(x=>!isEmpty(x.v)).filter(fn).sort((a,b)=>a.v.ts-b.v.ts);
   const done=list.filter(x=>x.v.status);
   const cnt={};Object.keys(ST).forEach(k=>cnt[k]=done.filter(x=>x.v.status===k).length);
-  const opened=done.length-cnt.nicht;
+  const opened=cnt.kein+cnt.wieder+cnt.termin; /* geöffnet = nur Leute ohne PV */
   const sids=new Set(list.map(x=>x.v.sid).filter(Boolean));
   const sess=sessOverride||db.sessions.filter(s=>sids.has(s.id));
   const time=sess.reduce((a,s)=>a+sessDur(s),0);
@@ -938,7 +964,7 @@ function renderStats(){
   ${!st.list.length?`<div class="card"><h2>Noch keine Türen in diesem Zeitraum</h2><p class="muted">Tippe draußen auf der Karte ein Haus an, um die erste Tür zu erfassen.</p></div>`:`
   <div class="card"><div class="kpis">
    <div class="kpi"><b>${st.done.length}</b><span>Türen</span></div>
-   <div class="kpi"><b>${pct(st.opened,st.done.length)}%</b><span>geöffnet (${st.opened})</span></div>
+   <div class="kpi"><b>${pct(st.opened,st.done.length)}%</b><span>geöffnet (${st.opened}, ohne PV)</span></div>
    <div class="kpi"><b>${st.cnt.termin}</b><span>Termine</span></div>
    <div class="kpi"><b>${st.time?fDur(st.time).replace(' h',''):'–'}</b><span>Stunden draußen</span></div>
    <div class="kpi"><b>${hrs>.15?(st.done.length/hrs).toFixed(0):'–'}</b><span>Türen pro Stunde</span></div>
@@ -987,7 +1013,7 @@ function report(fn,title){
   out.push('Lass uns das auswerten: Was lief gut, wo lag ich bei der Typ-Einschätzung daneben, und was ist mein Learning für die nächste Runde?');
   out.push('','## Überblick');
   st.sess.forEach(s=>{const km=trackKm(s);out.push(`Runde ${s.area}: ${s.end?fTime(s.start)+'–'+fTime(s.end)+' Uhr':'seit '+fTime(s.start)+' Uhr, läuft noch'} (${fDur(sessDur(s))})${km>=.1?`, ca. ${km.toFixed(1).replace('.',',')} km gelaufen`:''}`)});
-  out.push(`Türen ${st.done.length} · geöffnet ${st.opened} (${pct(st.opened,st.done.length)} %) · `+['termin','wieder','kein','pv','nicht'].map(k=>`${ST[k].n} ${st.cnt[k]}`).join(' · '));
+  out.push(`Türen ${st.done.length} · geöffnet ohne PV ${st.opened} (${pct(st.opened,st.done.length)} %) · `+['termin','wieder','kein','pv','nicht'].map(k=>`${ST[k].n} ${st.cnt[k]}`).join(' · '));
   const hrs=st.time/36e5,kp=[];if(hrs>.15)kp.push(`${(st.done.length/hrs).toFixed(0)} Türen pro Stunde`);if(st.opened)kp.push(`Termin pro Gespräch ${pct(st.cnt.termin,st.opened)} %`);if(kp.length)out.push(kp.join(' · '));
   const hb={};st.done.forEach(x=>{const h=new Date(x.v.ts).getHours();const o=hb[h]||(hb[h]={n:0,o:0});o.n++;if(x.v.status!=='nicht')o.o++});
   const hk=Object.keys(hb).map(Number).sort((a,b)=>a-b);if(hk.length>1)out.push('Geöffnet nach Uhrzeit: '+hk.map(h=>`${h} Uhr ${pct(hb[h].o,hb[h].n)} % (${hb[h].n} Türen)`).join(' · '));
